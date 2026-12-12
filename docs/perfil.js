@@ -4,7 +4,8 @@
    {name:'Ciano',base:'#074351',ink:'#7fe1ed'},
    {name:'Violeta',base:'#392954',ink:'#ceb2ff'},
    {name:'Verde',base:'#124638',ink:'#7ce6b6'},
-   {name:'Rosa',base:'#612439',ink:'#ffa6be'}
+   {name:'Rosa',base:'#612439',ink:'#ffa6be'},
+   ...['Geralt','Ciri','Cavaleiro','Hornet','Retrato em vermelho','Leon','Astarion','Devorador de intelecto','Cavaleiro de armadura','Artorias','Homem-Aranha','Gato','Boneco de madeira'].map((name,i)=>({name,image:'./avatars/'+(i+5)+'.webp'}))
  ];
  const account=document.querySelector('#account'),icon=account.querySelector('i'),chart=document.querySelector('.profile-chart');
  const panel=document.createElement('dialog');
@@ -14,7 +15,7 @@
  const get=s=>panel.querySelector(s);
  const msg=get('p'),grid=get('.options'),save=get('.save'),login=get('.login');
  function paint(el,opt){
-   el.style.setProperty('--base',opt.base);el.style.setProperty('--ink',opt.ink);
+   el.style.setProperty('--base',opt.base||'#081519');el.style.setProperty('--ink',opt.ink||'#fff');
    el.classList.toggle('photo',!!opt.image);
    el.style.backgroundImage=opt.image?'url("'+opt.image+'")':'';
  }
@@ -49,7 +50,7 @@
    }
    if(profile.avatar!==null)paint(icon,options[profile.avatar]);
    select(profile.avatar??0);
-   msg.textContent=profile.avatar===null?'Escolha um avatar para criar seu perfil.':'Escolha a cor do seu avatar.';
+   msg.textContent=profile.avatar===null?'Escolha um avatar para criar seu perfil.':'Escolha seu avatar.';
    save.textContent=profile.avatar===null?'Criar perfil':'Salvar avatar';
  }
  account.onclick=()=>{render();panel.showModal()};

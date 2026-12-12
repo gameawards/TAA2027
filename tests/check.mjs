@@ -21,3 +21,9 @@ for (const enabled of [false,true]){
  else assert.match(call,/chatgpt\.site\/teste$/);
 }
 console.log('Discord simulado e acesso anterior OK');
+const options=vm.runInNewContext(fs.readFileSync('docs/perfil.js','utf8').split('const options=')[1].split(';')[0]);
+assert.equal(options.length,18);
+for(let i=5;i<18;i++){
+ assert.equal(options[i].image,'./avatars/'+i+'.webp');
+ assert.equal(fs.readFileSync('docs/'+options[i].image).toString('ascii',8,12),'WEBP');
+}
