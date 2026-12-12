@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const html=fs.readFileSync('docs/index.html','utf8');
 const scripts=[...html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)];
-for(const [,src,script] of scripts)new vm.Script(src?fs.readFileSync('docs/'+src,'utf8'):script);
+for(const [,src,script] of scripts)new vm.Script(src?fs.readFileSync('docs/'+src.split('?')[0],'utf8'):script);
 for(const [,file] of html.matchAll(/(?:src|href|data-animation)="\.\/([\w.-]+)"/g))assert.ok(fs.existsSync('docs/'+file), file);
 assert.equal(html.match(/class="nominee-cover pending"/g).length,5);
 const config={window:{taaConfig:{url:'',publishableKey:''}},location:{search:'',href:'https://gameawards.github.io/TAA2027/'},URLSearchParams,URL};
