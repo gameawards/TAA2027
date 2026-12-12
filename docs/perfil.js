@@ -40,6 +40,7 @@
    if(!connected){
      msg.textContent='Entre para escolher seu avatar e participar da votação de teste.';
      login.href='#';
+     login.textContent='Entrar com Google';
      if(!conta.configured){
        msg.textContent='O login com Google ainda está em preparação. A votação de teste continua disponível na versão anterior com acesso pelo ChatGPT.';
        login.textContent='Abrir teste anterior';

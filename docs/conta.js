@@ -1,10 +1,18 @@
 const conta=(()=>{
  const {url,publishableKey}=window.taaConfig;
- const configured=Boolean(url && publishableKey);
+ let configured=false;
+ const ready=(async()=>{
+   if(!url||!publishableKey)return false;
+   try{
+     const response=await fetch(url+'/auth/v1/settings',{headers:{apikey:publishableKey},signal:AbortSignal.timeout(6000),cache:'no-store'});
+     configured=response.ok&&(await response.json()).external?.google===true;
+   }catch{}
+   return configured;
+ })();
  const mode=new URLSearchParams(location.search).get('modo');
  const base=new URL('./',location.href);
  const oldSite='https://the-axuleia-awards-2027.glovedwillow17.chatgpt.site';
- const client=configured?import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm').then(async({createClient})=>{
+ const client=ready.then(enabled=>enabled?import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm').then(async({createClient})=>{
    const db=createClient(url,publishableKey,{auth:{flowType:'pkce',storageKey:'taa2027-session',detectSessionInUrl:false}});
    const code=new URLSearchParams(location.search).get('code');
    if(code){
@@ -17,9 +25,9 @@ const conta=(()=>{
      return new Promise(()=>{});
    }
    return db;
- }):null;
+ }):null);
  async function login(){
-   if(!configured){location.assign(oldSite+(mode==='apuracao'?'/apuracao':'/teste'));return}
+   if(!await ready){location.assign(oldSite+(mode==='apuracao'?'/apuracao':'/teste'));return}
    sessionStorage.setItem('taa2027-back',location.href);
    const db=await client;
    const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:base.href}});
@@ -55,5 +63,5 @@ const conta=(()=>{
    }
    return {votes:await run(db.from('taa_trial_votes').select('category,choice').eq('voter',id))};
  }
- return {configured,mode,login,logout,request};
+ return {get configured(){return configured},mode,login,logout,request};
 })();

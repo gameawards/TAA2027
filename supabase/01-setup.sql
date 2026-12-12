@@ -23,21 +23,30 @@ revoke all on public.taa_profiles, public.taa_trial_votes, taa_private.host from
 grant select,insert,update on public.taa_profiles to authenticated;
 grant select,insert,update,delete on public.taa_trial_votes to authenticated;
 create policy own_profile on public.taa_profiles for all to authenticated
- using (member=(select auth.uid())) with check (member=(select auth.uid()));
+ using (member=(select auth.uid()) and (select auth.jwt()->'app_metadata'->>'provider')='google') with check (member=(select auth.uid()) and (select auth.jwt()->'app_metadata'->>'provider')='google');
 create policy own_test_ballot on public.taa_trial_votes for all to authenticated
- using (voter=(select auth.uid())) with check (voter=(select auth.uid()));
-create function public.taa_is_host() returns boolean
+ using (voter=(select auth.uid()) and (select auth.jwt()->'app_metadata'->>'provider')='google') with check (voter=(select auth.uid()) and (select auth.jwt()->'app_metadata'->>'provider')='google');
+create function taa_private.taa_is_host() returns boolean
 language sql stable security definer set search_path='' as $$
- select exists(select 1 from taa_private.host where account=auth.uid())
+ select coalesce(auth.jwt()->'app_metadata'->>'provider'='google',false) and exists(select 1 from taa_private.host where account=auth.uid())
 $$;
-create function public.taa_trial_results() returns table(category smallint,choice smallint,total bigint)
+create function taa_private.taa_trial_results() returns table(category smallint,choice smallint,total bigint)
 language plpgsql stable security definer set search_path='' as $$
 begin
- if not public.taa_is_host() then raise insufficient_privilege; end if;
+ if not taa_private.taa_is_host() then raise insufficient_privilege; end if;
  return query select v.category,v.choice,count(*) from public.taa_trial_votes v
  group by v.category,v.choice order by v.category,v.choice;
 end
 $$;
-revoke execute on function public.taa_is_host(),public.taa_trial_results() from public,anon;
-grant execute on function public.taa_is_host(),public.taa_trial_results() to authenticated;
+create function public.taa_is_host() returns boolean
+language sql stable security invoker set search_path='' as $$
+ select taa_private.taa_is_host()
+$$;
+create function public.taa_trial_results() returns table(category smallint,choice smallint,total bigint)
+language sql stable security invoker set search_path='' as $$
+ select * from taa_private.taa_trial_results()
+$$;
+grant usage on schema taa_private to authenticated;
+revoke execute on function public.taa_is_host(),public.taa_trial_results(),taa_private.taa_is_host(),taa_private.taa_trial_results() from public,anon;
+grant execute on function public.taa_is_host(),public.taa_trial_results(),taa_private.taa_is_host(),taa_private.taa_trial_results() to authenticated;
 commit;
