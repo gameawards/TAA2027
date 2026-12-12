@@ -1,0 +1,59 @@
+const conta=(()=>{
+ const {url,publishableKey}=window.taaConfig;
+ const configured=Boolean(url && publishableKey);
+ const mode=new URLSearchParams(location.search).get('modo');
+ const base=new URL('./',location.href);
+ const oldSite='https://the-axuleia-awards-2027.glovedwillow17.chatgpt.site';
+ const client=configured?import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm').then(async({createClient})=>{
+   const db=createClient(url,publishableKey,{auth:{flowType:'pkce',storageKey:'taa2027-session',detectSessionInUrl:false}});
+   const code=new URLSearchParams(location.search).get('code');
+   if(code){
+     const {error}=await db.auth.exchangeCodeForSession(code);
+     if(error)throw error;
+     const back=sessionStorage.getItem('taa2027-back')||'';
+     sessionStorage.removeItem('taa2027-back');
+     const target=new URL(back,base);
+     location.replace(target.origin===base.origin&&target.pathname===base.pathname?target.href:base.href);
+     return new Promise(()=>{});
+   }
+   return db;
+ }):null;
+ async function login(){
+   if(!configured){location.assign(oldSite+(mode==='apuracao'?'/apuracao':'/teste'));return}
+   sessionStorage.setItem('taa2027-back',location.href);
+   const db=await client;
+   const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:base.href}});
+   if(error)throw error;
+ }
+ async function logout(){
+   const db=await client;
+   if(db){const {error}=await db.auth.signOut({scope:'local'});if(error)throw error}
+   location.replace(base.href);
+ }
+ async function run(query){
+   const {data,error}=await query;
+   if(error)throw Error(error.code==='42501'?'403':'request');
+   return data;
+ }
+ async function request(action,value){
+   const db=await client;
+   if(!db)throw Error('401');
+   const {data:{session}}=await db.auth.getSession();
+   if(!session)throw Error('401');
+   const id=session.user.id;
+   if(action==='perfil'){
+     if(value!==undefined)await run(db.from('taa_profiles').upsert({member:id,avatar:value}));
+     const [row,host]=await Promise.all([run(db.from('taa_profiles').select('avatar').eq('member',id).maybeSingle()),run(db.rpc('taa_is_host'))]);
+     return {avatar:row?.avatar??null,host};
+   }
+   if(action==='apuracao')return {totals:await run(db.rpc('taa_trial_results'))};
+   if(action!=='teste')throw Error('invalid');
+   if(value){
+     const {category,choice}=value;
+     if(choice===0)await run(db.from('taa_trial_votes').delete().eq('voter',id).eq('category',category));
+     else await run(db.from('taa_trial_votes').upsert({voter:id,category,choice}));
+   }
+   return {votes:await run(db.from('taa_trial_votes').select('category,choice').eq('voter',id))};
+ }
+ return {configured,mode,login,logout,request};
+})();

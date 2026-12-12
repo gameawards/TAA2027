@@ -1,0 +1,74 @@
+(()=>{
+ const options=[
+   {name:'Cobre',base:'#62371f',ink:'#ffb575'},
+   {name:'Ciano',base:'#074351',ink:'#7fe1ed'},
+   {name:'Violeta',base:'#392954',ink:'#ceb2ff'},
+   {name:'Verde',base:'#124638',ink:'#7ce6b6'},
+   {name:'Rosa',base:'#612439',ink:'#ffa6be'}
+ ];
+ const account=document.querySelector('#account'),icon=account.querySelector('i'),chart=document.querySelector('.profile-chart');
+ const panel=document.createElement('dialog');
+ panel.className='profile-sheet';panel.setAttribute('aria-labelledby','profile-heading');
+ panel.innerHTML='<button class="close-profile" aria-label="Fechar">×</button><h2 id="profile-heading">Conta Axuléia</h2><p role="status"></p><div class="options" role="group" aria-label="Escolha um avatar" hidden></div><a class="watch-button login" target="_top">Entrar com Google</a><button class="watch-button save" hidden>Salvar</button><div class="profile-links" hidden><a href="./?modo=teste#nomeados/jogo-do-ano">Testar votação</a><a target="_top" class="logout" href="./">Sair da conta</a></div>';
+ document.body.append(panel);
+ const get=s=>panel.querySelector(s);
+ const msg=get('p'),grid=get('.options'),save=get('.save'),login=get('.login');
+ function paint(el,opt){
+   el.style.setProperty('--base',opt.base);el.style.setProperty('--ink',opt.ink);
+   el.classList.toggle('photo',!!opt.image);
+   el.style.backgroundImage=opt.image?'url("'+opt.image+'")':'';
+ }
+ let selected=0,profile=null;
+ function select(i){
+   selected=i;
+   [...grid.children].forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));
+ }
+ options.forEach((option,i)=>{
+   const btn=document.createElement('button');
+   btn.className='portrait';btn.title=option.name;btn.setAttribute('aria-label',option.name);
+   paint(btn,option);btn.onclick=()=>select(i);grid.append(btn);
+ });
+ function render(){
+   const connected=!!profile;
+   account.querySelector('span').hidden=connected;
+   account.setAttribute('aria-label',connected?'Minha conta Axuléia':'Entrar na conta Axuléia');
+   account.title=account.getAttribute('aria-label');
+   chart.hidden=!profile?.host;
+   grid.hidden=save.hidden=get('.profile-links').hidden=!connected;
+   login.hidden=connected;
+   icon.removeAttribute('style');icon.classList.remove('photo');
+   if(!connected){
+     msg.textContent='Entre para escolher seu avatar e participar da votação de teste.';
+     login.href='#';
+     if(!conta.configured){
+       msg.textContent='O login com Google ainda está em preparação. A votação de teste continua disponível na versão anterior com acesso pelo ChatGPT.';
+       login.textContent='Abrir teste anterior';
+     }
+     return;
+   }
+   if(profile.avatar!==null)paint(icon,options[profile.avatar]);
+   select(profile.avatar??0);
+   msg.textContent=profile.avatar===null?'Escolha um avatar para criar seu perfil.':'Escolha a cor do seu avatar.';
+   save.textContent=profile.avatar===null?'Criar perfil':'Salvar avatar';
+ }
+ account.onclick=()=>{render();panel.showModal()};
+ get('.close-profile').onclick=()=>panel.close();
+ panel.addEventListener('click',e=>{if(e.target===panel){
+   const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close();
+ }});
+ save.onclick=async()=>{
+   save.disabled=true;
+   try{
+     profile=await conta.request('perfil',selected);render();panel.close();
+   }catch(err){if(err.message==='401'){profile=null;render()}else msg.textContent='Não foi possível salvar. Tente novamente.'}finally{save.disabled=false}
+ };
+ login.onclick=async e=>{e.preventDefault();try{await conta.login()}catch{msg.textContent='Falha ao iniciar o login. Tente novamente.'}};
+ get('.logout').onclick=async e=>{e.preventDefault();try{await conta.logout()}catch{msg.textContent='Não foi possível sair. Tente novamente.'}};
+ async function load(){
+   try{profile=await conta.request('perfil')}catch{profile=null}
+   render();
+   if(profile&&profile.avatar===null&&!panel.open)panel.showModal();
+ }
+ load();
+ window.addEventListener('pageshow',e=>{if(e.persisted)load()});
+})();
