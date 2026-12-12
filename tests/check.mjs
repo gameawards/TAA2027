@@ -10,3 +10,14 @@ const config={window:{taaConfig:{url:'',publishableKey:''}},location:{search:'',
 vm.runInNewContext(fs.readFileSync('docs/conta.js','utf8')+';this.api=conta',config);
 await assert.rejects(config.api.request('apuracao'),/401/);
 console.log('Scripts, links locais, cartões e bloqueio sem sessão OK');
+const source=fs.readFileSync('docs/conta.js','utf8');
+for (const enabled of [false,true]){
+ let call;
+ const fake={...config,AbortSignal,window:{taaConfig:{url:'https://example.org',publishableKey:'test'}},fetch:async()=>({ok:true,json:async()=>({external:{discord:enabled,google:!enabled}})}),sessionStorage:{setItem(){}},location:{...config.location,assign(url){call=url}},mock:{createClient:()=>({auth:{signInWithOAuth:async options=>{call=options;return {}}}})}};
+ vm.runInNewContext(source.replace(/import\('[^']+'\)/,'Promise.resolve(mock)')+';this.api=conta',fake);
+ await fake.api.login();
+ assert.equal(fake.api.configured,enabled);
+ if(enabled){assert.equal(call.provider,'discord');assert.equal(call.options.redirectTo,config.location.href)}
+ else assert.match(call,/chatgpt\.site\/teste$/);
+}
+console.log('Discord simulado e acesso anterior OK');

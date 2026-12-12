@@ -22,13 +22,20 @@ alter table public.taa_trial_votes enable row level security;
 revoke all on public.taa_profiles, public.taa_trial_votes, taa_private.host from public, anon, authenticated;
 grant select,insert,update on public.taa_profiles to authenticated;
 grant select,insert,update,delete on public.taa_trial_votes to authenticated;
+create function taa_private.discord_member() returns uuid
+language sql stable security invoker set search_path='' as $$
+ select case when auth.jwt()->'app_metadata'->>'provider'='discord'
+ and auth.jwt()->'amr' @> '[{"method":"oauth"}]'::jsonb then auth.uid() end
+$$;
+revoke execute on function taa_private.discord_member() from public,anon;
+grant execute on function taa_private.discord_member() to authenticated;
 create policy own_profile on public.taa_profiles for all to authenticated
- using (member=(select auth.uid()) and (select auth.jwt()->'app_metadata'->>'provider')='google') with check (member=(select auth.uid()) and (select auth.jwt()->'app_metadata'->>'provider')='google');
+ using (member=(select taa_private.discord_member())) with check (member=(select taa_private.discord_member()));
 create policy own_test_ballot on public.taa_trial_votes for all to authenticated
- using (voter=(select auth.uid()) and (select auth.jwt()->'app_metadata'->>'provider')='google') with check (voter=(select auth.uid()) and (select auth.jwt()->'app_metadata'->>'provider')='google');
+ using (voter=(select taa_private.discord_member())) with check (voter=(select taa_private.discord_member()));
 create function taa_private.taa_is_host() returns boolean
 language sql stable security definer set search_path='' as $$
- select coalesce(auth.jwt()->'app_metadata'->>'provider'='google',false) and exists(select 1 from taa_private.host where account=auth.uid())
+ select exists(select 1 from taa_private.host where account=taa_private.discord_member())
 $$;
 create function taa_private.taa_trial_results() returns table(category smallint,choice smallint,total bigint)
 language plpgsql stable security definer set search_path='' as $$

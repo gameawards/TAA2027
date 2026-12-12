@@ -9,7 +9,7 @@
  const account=document.querySelector('#account'),icon=account.querySelector('i'),chart=document.querySelector('.profile-chart');
  const panel=document.createElement('dialog');
  panel.className='profile-sheet';panel.setAttribute('aria-labelledby','profile-heading');
- panel.innerHTML='<button class="close-profile" aria-label="Fechar">×</button><h2 id="profile-heading">Conta Axuléia</h2><p role="status"></p><div class="options" role="group" aria-label="Escolha um avatar" hidden></div><a class="watch-button login" target="_top">Entrar com Google</a><button class="watch-button save" hidden>Salvar</button><div class="profile-links" hidden><a href="./?modo=teste#nomeados/jogo-do-ano">Testar votação</a><a target="_top" class="logout" href="./">Sair da conta</a></div>';
+ panel.innerHTML='<button class="close-profile" aria-label="Fechar">×</button><h2 id="profile-heading">Conta Axuléia</h2><p role="status"></p><div class="options" role="group" aria-label="Escolha um avatar" hidden></div><a class="watch-button login" target="_top">Entrar com Discord</a><button class="watch-button save" hidden>Salvar</button><div class="profile-links" hidden><a href="./?modo=teste#nomeados/jogo-do-ano">Testar votação</a><a target="_top" class="logout" href="./">Sair da conta</a></div>';
  document.body.append(panel);
  const get=s=>panel.querySelector(s);
  const msg=get('p'),grid=get('.options'),save=get('.save'),login=get('.login');
@@ -40,9 +40,9 @@
    if(!connected){
      msg.textContent='Entre para escolher seu avatar e participar da votação de teste.';
      login.href='#';
-     login.textContent='Entrar com Google';
+     login.textContent='Entrar com Discord';
      if(!conta.configured){
-       msg.textContent='O login com Google ainda está em preparação. A votação de teste continua disponível na versão anterior com acesso pelo ChatGPT.';
+       msg.textContent='O login com Discord ainda está em preparação. A votação de teste continua disponível na versão anterior com acesso pelo ChatGPT.';
        login.textContent='Abrir teste anterior';
      }
      return;

@@ -5,7 +5,7 @@ const conta=(()=>{
    if(!url||!publishableKey)return false;
    try{
      const response=await fetch(url+'/auth/v1/settings',{headers:{apikey:publishableKey},signal:AbortSignal.timeout(6000),cache:'no-store'});
-     configured=response.ok&&(await response.json()).external?.google===true;
+     configured=response.ok&&(await response.json()).external?.discord===true;
    }catch{}
    return configured;
  })();
@@ -30,7 +30,7 @@ const conta=(()=>{
    if(!await ready){location.assign(oldSite+(mode==='apuracao'?'/apuracao':'/teste'));return}
    sessionStorage.setItem('taa2027-back',location.href);
    const db=await client;
-   const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:base.href}});
+   const {error}=await db.auth.signInWithOAuth({provider:'discord',options:{redirectTo:base.href}});
    if(error)throw error;
  }
  async function logout(){
@@ -47,7 +47,7 @@ const conta=(()=>{
    const db=await client;
    if(!db)throw Error('401');
    const {data:{session}}=await db.auth.getSession();
-   if(!session)throw Error('401');
+   if(!session||session.user.app_metadata?.provider!=='discord')throw Error('401');
    const id=session.user.id;
    if(action==='perfil'){
      if(value!==undefined)await run(db.from('taa_profiles').upsert({member:id,avatar:value}));

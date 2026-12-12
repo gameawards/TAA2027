@@ -17,7 +17,7 @@
  const request=data=>conta.request(conta.mode,data);
  function fail(err){
    if(err.message==='401'){
-     const login=node('button',conta.configured?'Entrar com Google':'Abrir teste anterior','watch-button');
+     const login=node('button',conta.configured?'Entrar com Discord':'Abrir teste anterior','watch-button');
      login.onclick=()=>conta.login().catch(()=>{status.textContent='Falha ao iniciar a sessão.'});
      status.replaceChildren(login);
      if(!report)document.querySelector('.category-stage p').textContent=conta.configured?'Entre para votar · Simulação':'Teste disponível na versão anterior com login do ChatGPT';
