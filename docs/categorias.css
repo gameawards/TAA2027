@@ -5,7 +5,7 @@
 .category-nav a:hover,.category-nav a:focus-visible{color:white}
 .category-nav a:first-child:before,.category-nav a:last-child:after{content:"";width:.52em;height:.52em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(135deg);flex:none}
 .category-nav a:last-child:after{transform:rotate(-45deg)}
-.nominees-content{--glitter:linear-gradient(118deg,#19110020 0%,#fffdf844 36%,#3418001c 58%,#fffffa56 90%),url(ouro.jpg) center/580px auto #d5be90}
+.nominees-content,.confirm-trial{--glitter:linear-gradient(118deg,#19110020 0%,#fffdf844 36%,#3418001c 58%,#fffffa56 90%),url(ouro.jpg) center/580px auto #d5be90}
 .vote-count{display:flex;align-items:baseline;gap:.5em;padding:1rem 5% 0;color:white;font:400 clamp(1.1rem,1.35vw,1.35rem)/1.1 "Baskerville Old Face",Georgia,serif}
 .vote-count span{font-size:1.45em}
 .category-stage,.category-directory{padding:clamp(3rem,7svh,7rem) 5% 6rem;text-align:center;min-height:calc(100svh - var(--header-h) - 4rem)}
@@ -94,18 +94,62 @@
 }
 .trial,.confirm-trial,.results{font:1rem/1.4 Gellix,Arial,sans-serif;color:white}
 .trial{background:#0b3540;display:flex;justify-content:center;gap:.6rem 1.6rem;align-items:center;padding:.8rem;flex-wrap:wrap;text-align:center}
-.trial b,.trial a,.results h1,.confirm-trial h2{color:var(--nav-accent)}
+.trial b,.trial a,.results h1{color:var(--nav-accent)}
 .trial a{text-underline-offset:4px}
 .candidate-list .ballot-button{position:absolute;inset:0;border:none;cursor:pointer;background:transparent}
-.ballot-button:focus-visible,.candidate-list .picked{outline:3px solid var(--nav-accent);outline-offset:3px}
-.picked .nominee-credit,.category-grid a.voted{background:linear-gradient(160deg,#328fa6,#125672);color:white}
+.ballot-button:focus-visible{outline:3px solid var(--nav-accent);outline-offset:3px}
+.category-grid a.voted{background:linear-gradient(160deg,#328fa6,#125672);color:white}
 .voted-badge{display:flex;align-items:center;gap:.32em;font-size:.74em;margin-top:.35em;letter-spacing:.04em}
 .voted-badge:before{content:"";width:1.2em;height:1.35em;background:currentColor;mask:var(--brand-logo) center/contain no-repeat}
-.confirm-trial{width:min(90vw,28rem);padding:1.8rem;background:#112e36;border:1px solid #266d7a}
-.confirm-trial::backdrop{background:#020c11ce}
-.confirm-trial p,.results p{margin:1rem 0}
-.confirm-trial button{background:#174c5c;color:white;font:inherit;border:0;padding:.7em 1em;cursor:pointer}
-.confirm-trial button:last-child{background:var(--nav-accent);color:#081316;margin-left:.5rem}
+.results p{margin:1rem 0}
+.candidate-list .video-frame{transition:transform 280ms var(--ease),filter .36s ease}
+.candidate-list .unchosen{filter:grayscale(1)}
+.candidate-list .picked{--edge:var(--waist)}
+.candidate-list .picked::before{opacity:1;transform:scale(1)}
+.candidate-list .picked .crescent,.candidate-list li:has(:focus-visible) .crescent{opacity:1;mask-position:0 100%}
+@media(hover:hover){
+ .candidate-list .video-frame:hover{transform:scale(1.06)}
+}
+.candidate-list .picked{transform:scale(1.06)}
+@media(prefers-reduced-motion:reduce){
+ .candidate-list .video-frame,.candidate-list .video-frame:hover{transition:none;transform:none}
+ .candidate-list .picked::before{display:block}
+}
+.confirm-trial{
+ width:min(92vw,55rem);max-height:94dvh;padding:clamp(2rem,5vw,4.3rem) clamp(1.6rem,5vw,4.6rem) 1.35rem;
+ color:white;border:2px solid var(--nav-accent);border-radius:6px;
+ background:radial-gradient(ellipse at 100% 100%,#0b58623d,transparent 65%),linear-gradient(135deg,#13272bdd,#060e10f2 65%);
+ backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 24px 90px #0009;
+ isolation:isolate;text-transform:uppercase
+}
+.confirm-trial[open]{display:grid;grid-template-columns:minmax(0,1fr) 37%;grid-template-rows:minmax(min-content,1fr) minmax(min-content,1fr) auto;column-gap:6%;align-items:center}
+.confirm-trial::backdrop{background:#01090c99;backdrop-filter:blur(4px)}
+.vote-stars{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.vote-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#b4ebf2}
+.vote-stars i:nth-child(3n){width:3px;height:3px;box-shadow:0 0 5px #c6f6ff88}
+.vote-info{align-self:end}
+.vote-question{margin:0 0 1rem;font:800 clamp(.9rem,1.35vw,1.1rem)/1.2 Gellix,Arial,sans-serif;letter-spacing:.08em;color:var(--nav-accent)}
+.confirm-trial h2{margin:0;font:800 clamp(2rem,4.45vw,3.65rem)/1.04 Gellix,Arial,sans-serif;color:white;text-wrap:balance}
+.confirm-trial h2 strong{font:inherit;letter-spacing:.012em;word-spacing:.045em}
+.confirm-trial h2 span{display:block;margin-top:.08em;font:400 1.05em/1.05 "Baskerville Old Face",Georgia,serif}
+.vote-preview{grid-area:1/2/3/3;container-type:inline-size;text-align:center;box-shadow:0 14px 28px #0005}
+.vote-preview .asset-surface{position:relative}
+.vote-preview .nominee-credit strong,.vote-mark{background:var(--glitter);filter:url(#award-gold)}
+.vote-preview .nominee-credit strong{background-clip:text;color:transparent}
+.vote-preview .nominee-credit span{font:800 5.3cqw/1.15 Gellix,Arial,sans-serif;color:white}
+.confirm-trial .nominee-actions{align-self:start;margin-top:clamp(1.5rem,3vw,2.6rem);gap:.85rem}
+.confirm-trial .watch-button{font-size:clamp(.84rem,1.5vw,1.08rem);min-height:50px;padding:.8em 1.15em}
+.vote-mark{grid-column:1/-1;justify-self:center;width:32px;height:38px;margin-top:1.35rem;mask:var(--brand-logo) center/contain no-repeat}
+@media(max-width:680px){
+ .confirm-trial{width:min(92vw,27rem);padding:1.6rem 1rem 1rem;text-align:center}
+ .confirm-trial[open]{grid-template-columns:100%;grid-template-rows:auto;justify-items:center;row-gap:1.2rem}
+ .vote-preview{grid-area:auto;width:min(64%,26svh,13rem)}
+ .vote-question{margin-bottom:.55rem}
+ .confirm-trial h2{font-size:clamp(1.5rem,7.3vw,2rem)}
+ .confirm-trial .nominee-actions{margin:0;justify-content:center;gap:.65rem}
+ .confirm-trial .watch-button{min-height:44px;padding:.7em .9em}
+ .vote-mark{margin:0;width:24px;height:28px}
+}
 .results{margin:3rem auto;width:min(90%,70rem)}
 .results div{overflow:auto}
 .results table{border-collapse:collapse;width:100%;text-align:center;white-space:nowrap}

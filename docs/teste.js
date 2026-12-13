@@ -49,9 +49,29 @@
  const cards=[...document.querySelectorAll('.candidate-list li')];
  const count=document.querySelector('.vote-count span');
  const dialog=node('dialog','','confirm-trial');
- const question=node('h2');question.id='trial-question';dialog.setAttribute('aria-labelledby',question.id);
- const cancel=node('button','Cancelar'),confirm=node('button','Confirmar');
- dialog.append(question,node('p','Esta escolha vale apenas para o teste. Você pode mudar ou retirar o voto.'),cancel,confirm);
+ const info=node('div','','vote-info');
+ const question=node('p','','vote-question');
+ const heading=node('h2');
+ const preview=node('div','','vote-preview');
+ const actions=node('div','','nominee-actions');
+ const cancel=node('button','','watch-button secondary-action'),confirm=node('button','','watch-button');
+ confirm.append(node('span','Confirmar','nav-label'));
+ cancel.append(node('span','Cancelar','nav-label'));
+ cancel.autofocus=true;
+ actions.append(confirm,cancel);
+ info.append(question,heading);
+ question.id='vote-action';heading.id='vote-award';preview.id='vote-game';
+ dialog.setAttribute('aria-labelledby','vote-action vote-award vote-game');
+ const mark=node('div','','vote-mark');
+ mark.setAttribute('aria-hidden','true');
+ const sky=node('div','','vote-stars');
+ sky.setAttribute('aria-hidden','true');
+ for(let i=1;i<=32;i++){
+   const dot=node('i');
+   dot.style.cssText='left:'+((i*73+i*i*7)%97+1)+'%;top:'+((i*31+i*i*3)%97+1)+'%;opacity:'+(0.12+i%5*.055);
+   sky.append(dot);
+ }
+ dialog.append(sky,info,preview,actions,mark);
  document.body.append(dialog);
  let pending=null,busy=false;
  cancel.onclick=()=>dialog.close();
@@ -68,8 +88,10 @@
    cards.forEach((card,i)=>{
      const selected=pick===i+1;
      card.classList.toggle('picked',selected);
-     card.querySelector('strong').textContent=label(i+1);
-     card.querySelector('span').textContent=selected?'Votado · Retirar':pick?'Trocar voto':'Votar';
+     card.classList.toggle('unchosen',!!pick&&!selected);
+     const credit=card.querySelector('.nominee-credit');
+     credit.querySelector('strong').textContent=label(i+1);
+     credit.querySelector('span').textContent=selected?'Retirar':pick?'Trocar voto':'Votar';
      const button=card.querySelector('button');
      button.disabled=busy;button.setAttribute('aria-pressed',String(selected));
      button.setAttribute('aria-label',(selected?'Retirar voto da ':'Votar na ')+label(i+1));
@@ -77,12 +99,18 @@
  }
  cards.forEach((card,i)=>{
    const btn=node('button','','ballot-button');card.append(btn);
+   const surface=card.querySelector('.asset-surface');
+   const developer=surface.querySelector('.nominee-credit span').textContent;
    btn.onclick=()=>{
      if(busy||lastAward<0)return;
      const previous=data.votes.find(v=>v.category===lastAward)?.choice;
      const choice=previous===i+1?0:i+1;
      pending={category:lastAward,choice};
-     question.textContent=awards2027[lastAward].name+' — '+(choice?(previous?'Trocar para ':'Votar na ')+label(choice):'Retirar voto')+'?';
+     question.textContent=choice?(previous?'Trocar voto?':'Confirmar voto?'):'Retirar voto?';
+     heading.replaceChildren(directory.children[lastAward].querySelector('div').cloneNode(true));
+     const copy=surface.cloneNode(true);
+     copy.querySelector('.nominee-credit span').textContent=copy.querySelector('.pending')?'Estúdio '+String.fromCharCode(65+i):developer;
+     preview.replaceChildren(copy);
      dialog.showModal();
    };
  });
