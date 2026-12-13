@@ -62,16 +62,8 @@
  info.append(question,heading);
  question.id='vote-action';heading.id='vote-award';preview.id='vote-game';
  dialog.setAttribute('aria-labelledby','vote-action vote-award vote-game');
- const mark=node('div','','vote-mark');
- mark.setAttribute('aria-hidden','true');
- const sky=node('div','','vote-stars');
- sky.setAttribute('aria-hidden','true');
- for(let i=1;i<=32;i++){
-   const dot=node('i');
-   dot.style.cssText='left:'+((i*73+i*i*7)%97+1)+'%;top:'+((i*31+i*i*3)%97+1)+'%;opacity:'+(0.12+i%5*.055);
-   sky.append(dot);
- }
- dialog.append(sky,info,preview,actions,mark);
+ dialog.append(info,preview,actions);
+ decoratePanel(dialog,()=>dialog.close());
  document.body.append(dialog);
  let pending=null,busy=false;
  cancel.onclick=()=>dialog.close();
@@ -108,6 +100,7 @@
      pending={category:lastAward,choice};
      question.textContent=choice?(previous?'Trocar voto?':'Confirmar voto?'):'Retirar voto?';
      heading.replaceChildren(directory.children[lastAward].querySelector('div').cloneNode(true));
+     heading.classList.toggle('long-category',Array.from(heading.firstChild.children).some(line=>line.textContent.length>9));
      const copy=surface.cloneNode(true);
      copy.querySelector('.nominee-credit span').textContent=copy.querySelector('.pending')?'Estúdio '+String.fromCharCode(65+i):developer;
      preview.replaceChildren(copy);

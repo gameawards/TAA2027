@@ -5,12 +5,12 @@
    {name:'Violeta',base:'#392954',ink:'#ceb2ff'},
    {name:'Verde',base:'#124638',ink:'#7ce6b6'},
    {name:'Rosa',base:'#612439',ink:'#ffa6be'},
-   ...['Geralt','Ciri','Cavaleiro','Hornet','Retrato em vermelho','Leon','Astarion','Devorador de intelecto','Cavaleiro de armadura','Artorias','Homem-Aranha','Gato','Boneco de madeira'].map((name,i)=>({name,image:'./avatars/'+(i+5)+'.webp'}))
+   ...['Geralt','Ciri','Cavaleiro','Hornet','Retrato em vermelho','Leon','Astarion','Devorador de intelecto','Cavaleiro de armadura','Artorias','Homem-Aranha','Gato','Boneco de madeira','May','Retrato em contraluz','Arthur Morgan','Link','Kratos','Ellie','Doom Slayer','Master Chief'].map((name,i)=>({name,image:'./avatars/'+(i+5)+'.webp'}))
  ];
  const account=document.querySelector('#account'),icon=account.querySelector('i'),chart=document.querySelector('.profile-chart');
  const panel=document.createElement('dialog');
  panel.className='profile-sheet';panel.setAttribute('aria-labelledby','profile-heading');
- panel.innerHTML='<button class="close-profile" aria-label="Fechar">×</button><h2 id="profile-heading">Conta Axuléia</h2><p role="status"></p><div class="options" role="group" aria-label="Escolha um avatar" hidden></div><a class="watch-button login" target="_top">Entrar com Discord</a><button class="watch-button save" hidden>Salvar</button><div class="profile-links" hidden><a href="./?modo=teste#nomeados/jogo-do-ano">Testar votação</a><a target="_top" class="logout" href="./">Sair da conta</a></div>';
+ panel.innerHTML='<h2 id="profile-heading">Conta Axuléia</h2><p role="status"></p><div class="options" role="group" aria-label="Escolha um avatar" hidden></div><a class="watch-button login" target="_top">Entrar com Discord</a><button class="watch-button save" hidden>Salvar</button><div class="profile-links" hidden><a href="./?modo=teste#nomeados/jogo-do-ano">Testar votação</a><a target="_top" class="logout" href="./">Sair da conta</a></div>';
  document.body.append(panel);
  const get=s=>panel.querySelector(s);
  const msg=get('p'),grid=get('.options'),save=get('.save'),login=get('.login');
@@ -27,7 +27,7 @@
  options.forEach((option,i)=>{
    const btn=document.createElement('button');
    btn.className='portrait';btn.title=option.name;btn.setAttribute('aria-label',option.name);
-   paint(btn,option);btn.onclick=()=>select(i);grid.append(btn);
+   if(!option.image)paint(btn,option);btn.onclick=()=>select(i);grid.append(btn);
  });
  function render(){
    const connected=!!profile;
@@ -38,6 +38,7 @@
    grid.hidden=save.hidden=get('.profile-links').hidden=!connected;
    login.hidden=connected;
    icon.removeAttribute('style');icon.classList.remove('photo');
+   if(connected&&panel.open)options.forEach((option,i)=>paint(grid.children[i],option));
    if(!connected){
      msg.textContent='Entre para escolher seu avatar e participar da votação de teste.';
      login.href='#';
@@ -53,8 +54,12 @@
    msg.textContent=profile.avatar===null?'Escolha um avatar para criar seu perfil.':'Escolha seu avatar.';
    save.textContent=profile.avatar===null?'Criar perfil':'Salvar avatar';
  }
- account.onclick=()=>{render();panel.showModal()};
- get('.close-profile').onclick=()=>panel.close();
+ function showProfile(){
+   render();
+   panel.showModal();
+ }
+ account.onclick=showProfile;
+ decoratePanel(panel,()=>panel.close());
  panel.addEventListener('click',e=>{if(e.target===panel){
    const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close();
  }});
@@ -69,7 +74,7 @@
  async function load(){
    try{profile=await conta.request('perfil')}catch{profile=null}
    render();
-   if(profile&&profile.avatar===null&&!panel.open)panel.showModal();
+   if(profile&&profile.avatar===null&&!panel.open)showProfile();
  }
  load();
  window.addEventListener('pageshow',e=>{if(e.persisted)load()});

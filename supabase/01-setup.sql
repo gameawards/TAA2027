@@ -8,7 +8,7 @@ create table taa_private.host (
 );
 create table public.taa_profiles (
   member uuid primary key default auth.uid() references auth.users(id) on delete cascade,
-  avatar smallint not null check (avatar between 0 and 17)
+  avatar smallint not null check (avatar between 0 and 25)
 );
 create table public.taa_trial_votes (
   voter uuid not null default auth.uid() references auth.users(id) on delete cascade,
