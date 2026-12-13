@@ -44,3 +44,11 @@
  .award-panel .panel-logo{font-size:.92rem}
 }
 @media(max-width:380px){.profile-sheet .portrait{width:calc((100% - 45px)/4)}}
+.award-panel .panel-logo::before,.award-panel .panel-logo::after{
+ content:"";width:2.2em;height:.4em;flex:none;background:var(--glitter);filter:url(#award-gold);
+ mask:radial-gradient(circle at 5% 50%,black .054em,transparent .085em),
+      radial-gradient(circle at 48% 50%,black .072em,transparent .106em),
+      radial-gradient(circle at 94% 50%,black .096em,transparent .13em)
+}
+.panel-logo::before{margin-right:.85em}
+.panel-logo::after{margin-left:.85em;transform:scaleX(-1)}

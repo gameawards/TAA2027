@@ -27,7 +27,7 @@
  options.forEach((option,i)=>{
    const btn=document.createElement('button');
    btn.className='portrait';btn.title=option.name;btn.setAttribute('aria-label',option.name);
-   if(!option.image)paint(btn,option);btn.onclick=()=>select(i);grid.append(btn);
+   paint(btn,option);btn.onclick=()=>select(i);grid.append(btn);
  });
  function render(){
    const connected=!!profile;
@@ -38,7 +38,6 @@
    grid.hidden=save.hidden=get('.profile-links').hidden=!connected;
    login.hidden=connected;
    icon.removeAttribute('style');icon.classList.remove('photo');
-   if(connected&&panel.open)options.forEach((option,i)=>paint(grid.children[i],option));
    if(!connected){
      msg.textContent='Entre para escolher seu avatar e participar da votação de teste.';
      login.href='#';
