@@ -24,6 +24,9 @@ const conta=(()=>{
      location.replace(target.origin===base.origin&&target.pathname===base.pathname?target.href:base.href);
      return new Promise(()=>{});
    }
+   if(mode==='previa')db.auth.onAuthStateChange(event=>{
+     if(event==='SIGNED_OUT')location.replace(base.href);
+   });
    return db;
  }):null);
  async function login(){
@@ -53,6 +56,14 @@ const conta=(()=>{
      if(value!==undefined)await run(db.from('taa_profiles').upsert({member:id,avatar:value}));
      const [row,host]=await Promise.all([run(db.from('taa_profiles').select('avatar').eq('member',id).maybeSingle()),run(db.rpc('taa_is_host'))]);
      return {avatar:row?.avatar??null,host};
+   }
+   if(action==='previa'){
+     if(!await run(db.rpc('taa_is_host')))throw Error('403');
+     const [games,slots]=await Promise.all([
+       run(db.from('taa_draft_games').select('id,title,studio,cover')),
+       run(db.from('taa_draft_slots').select('category,position,game'))
+     ]);
+     return {games,slots};
    }
    if(action==='apuracao')return {totals:await run(db.rpc('taa_trial_results'))};
    if(action!=='teste')throw Error('invalid');
