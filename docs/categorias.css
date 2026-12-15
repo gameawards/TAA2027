@@ -5,7 +5,8 @@
 .category-nav a:hover,.category-nav a:focus-visible{color:white}
 .category-nav a:first-child:before,.category-nav a:last-child:after{content:"";width:.52em;height:.52em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(135deg);flex:none}
 .category-nav a:last-child:after{transform:rotate(-45deg)}
-.nominees-content,.award-panel{--glitter:linear-gradient(118deg,#19110020 0%,#fffdf844 36%,#3418001c 58%,#fffffa56 90%),url(ouro.jpg) center/580px auto #d5be90}
+.channel-videos,.nominees-content,.award-panel{--glitter:linear-gradient(118deg,#19110020 0%,#fffdf844 36%,#3418001c 58%,#fffffa56 90%),url(ouro.jpg) center/580px auto #d5be90}
+.channel-videos .video-frame::before{background:var(--glitter);filter:url(#award-gold)}
 .vote-count{display:flex;align-items:baseline;gap:.5em;padding:1rem 5% 0;color:white;font:400 clamp(1.1rem,1.35vw,1.35rem)/1.1 "Baskerville Old Face",Georgia,serif}
 .vote-count span{font-size:1.45em}
 .category-stage,.category-directory{padding:clamp(3rem,7svh,7rem) 5% 6rem;text-align:center;min-height:calc(100svh - var(--header-h) - 4rem)}
