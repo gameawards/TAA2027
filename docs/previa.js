@@ -17,10 +17,18 @@
    status.textContent=['401','403'].includes(err.message)?'Acesso exclusivo da conta mestra.':'Falha ao carregar a prévia. Recarregue a página.';
    return;
  }
- const games=new Map(data.games.map(g=>[g.id,g]));
+ // Keep withdrawn game names out of the public site source.
+ const withdrawn=new Set(['1a022bcca1e463734d1e64beefea7de7ac90e3ac8971b897c7ce21ac3b0c728b']);
+ const games=new Map();
+ await Promise.all(data.games.map(async game=>{
+   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(game.id));
+   const key=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+   if(!withdrawn.has(key))games.set(game.id,game);
+ }));
+ const slots=data.slots.filter(slot=>games.has(slot.game));
  const byAward=awards2027.map(()=>new Map());
- for(const slot of data.slots)byAward[slot.category].set(slot.position,games.get(slot.game));
- status.textContent=data.slots.length+' indicações · Votação fechada';
+ for(const slot of slots)byAward[slot.category].set(slot.position,games.get(slot.game));
+ status.textContent=slots.length+' indicações · Votação fechada';
  [...directory.children].forEach((link,i)=>{
    const badge=document.createElement('small');
    badge.className='draft-total';
