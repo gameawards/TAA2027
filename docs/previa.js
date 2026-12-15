@@ -27,6 +27,30 @@
    badge.textContent=byAward[i].size+'/5';
    link.append(badge);
  });
+ const list=stage.querySelector('.candidate-list');
+ // Use the same size for every title and reserve space for the studio.
+ function fitTitles(){
+   const titles=[...list.querySelectorAll('.nominee-cover:not(.pending) + .nominee-credit strong')];
+   const width=titles[0]?.closest('li').clientWidth;
+   if(!width)return;
+   let low=50,high=98;
+   titles.forEach(el=>el.style.overflowWrap='normal');
+   while(low<high){
+     const mid=Math.ceil((low+high)/2);
+     list.style.setProperty('--game-size',mid/10+'cqw');
+     const fits=titles.every(el=>el.offsetHeight<=width*.224+0.5 && el.scrollWidth<=el.clientWidth);
+     if(fits)low=mid;
+     else high=mid-1;
+   }
+   list.style.setProperty('--game-size',low/10+'cqw');
+   titles.forEach(el=>el.style.removeProperty('overflow-wrap'));
+ }
+ let previousWidth=0;
+ new ResizeObserver(([entry])=>{
+   const width=entry.contentRect.width;
+   if(previousWidth!==width){previousWidth=width;fitTitles()}
+ }).observe(list);
+ document.fonts.ready.then(fitTitles);
  function draw(){
    if(lastAward<0)return;
    const current=byAward[lastAward];
@@ -40,6 +64,7 @@
      card.querySelector('strong').textContent=game?.title||'A ser';
      card.querySelector('span').textContent=game?.studio||'anunciado';
    });
+   fitTitles();
  }
  window.addEventListener('hashchange',draw);
  draw();

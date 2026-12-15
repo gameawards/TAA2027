@@ -20,7 +20,7 @@
 .candidate-list{width:94%;max-width:1510px;gap:2.1vw}
 .candidate-list li{min-width:0;container-type:inline-size}
 .candidate-list .video-frame::before{background:var(--glitter);inset:4% -4.75%}
-.candidate-list .video-frame{--waist:polygon(100.000% 0.000%,98.612% 4.167%,97.525% 8.333%,96.643% 12.500%,95.914% 16.667%,95.310% 20.833%,94.810% 25.000%,94.404% 29.167%,94.080% 33.333%,93.835% 37.500%,93.662% 41.667%,93.558% 45.833%,93.525% 50.000%,93.558% 54.167%,93.662% 58.333%,93.835% 62.500%,94.080% 66.667%,94.404% 70.833%,94.810% 75.000%,95.310% 79.167%,95.914% 83.333%,96.643% 87.500%,97.525% 91.667%,98.612% 95.833%,100.000% 100.000%,0.000% 100.000%,1.388% 95.833%,2.474% 91.667%,3.357% 87.500%,4.086% 83.333%,4.690% 79.167%,5.191% 75.000%,5.596% 70.833%,5.920% 66.667%,6.165% 62.500%,6.338% 58.333%,6.442% 54.167%,6.475% 50.000%,6.442% 45.833%,6.338% 41.667%,6.165% 37.500%,5.920% 33.333%,5.596% 29.167%,5.191% 25.000%,4.690% 20.833%,4.086% 16.667%,3.357% 12.500%,2.474% 8.333%,1.388% 4.167%,0.000% 0.000%)}
+.candidate-list .video-frame{background:transparent;--waist:polygon(100.000% 0.000%,98.612% 4.167%,97.525% 8.333%,96.643% 12.500%,95.914% 16.667%,95.310% 20.833%,94.810% 25.000%,94.404% 29.167%,94.080% 33.333%,93.835% 37.500%,93.662% 41.667%,93.558% 45.833%,93.525% 50.000%,93.558% 54.167%,93.662% 58.333%,93.835% 62.500%,94.080% 66.667%,94.404% 70.833%,94.810% 75.000%,95.310% 79.167%,95.914% 83.333%,96.643% 87.500%,97.525% 91.667%,98.612% 95.833%,100.000% 100.000%,0.000% 100.000%,1.388% 95.833%,2.474% 91.667%,3.357% 87.500%,4.086% 83.333%,4.690% 79.167%,5.191% 75.000%,5.596% 70.833%,5.920% 66.667%,6.165% 62.500%,6.338% 58.333%,6.442% 54.167%,6.475% 50.000%,6.442% 45.833%,6.338% 41.667%,6.165% 37.500%,5.920% 33.333%,5.596% 29.167%,5.191% 25.000%,4.690% 20.833%,4.086% 16.667%,3.357% 12.500%,2.474% 8.333%,1.388% 4.167%,0.000% 0.000%)}
 .candidate-list .asset-surface{position:relative;background:#042932;height:100%}
 .nominee-cover{width:100%;aspect-ratio:1.12;overflow:hidden}
 .nominee-cover img{display:block;width:100%;height:100%;object-fit:cover}
@@ -28,7 +28,7 @@
 .nominee-cover.pending img{mix-blend-mode:screen;opacity:.94}
 .nominee-credit{position:relative;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;min-height:35cqw;padding:4cqw 9cqw 4.5cqw;gap:1.4cqw;background:linear-gradient(116deg,#053441,#02242c 52%,#103741)}
 .nominee-credit strong{color:var(--nav-accent);font:800 8.2cqw/1.08 Gellix,Arial,sans-serif;text-wrap:balance}
-.nominee-credit span{color:white;font:800 5.3cqw/1.15 Gellix,Arial,sans-serif}
+.nominee-credit span{color:white;font:400 6.2cqw/1.1 "Baskerville Old Face",Georgia,serif}
 .pending + .nominee-credit span{font:400 8cqw/1.1 "Baskerville Old Face",Georgia,serif}
 .crescent{position:absolute;inset:auto 0 0;width:100%;height:46%;fill:#519099;pointer-events:none;opacity:0;mask-image:linear-gradient(to bottom,transparent 40%,#000 60%);mask-size:100% 300%;mask-position:0 0;transition:mask-position .48s ease,opacity .32s ease}
 @media(hover:hover){
@@ -138,7 +138,7 @@
 .vote-preview{grid-area:1/2/3/3;container-type:inline-size;text-align:center;box-shadow:0 14px 28px #0005}
 .vote-preview .asset-surface{position:relative}
 .panel-logo span{background:var(--glitter);filter:url(#award-gold)}
-.vote-preview .nominee-credit span{font:800 5.3cqw/1.15 Gellix,Arial,sans-serif;color:white}
+.vote-preview .nominee-credit span{font:400 6.2cqw/1.1 "Baskerville Old Face",Georgia,serif;color:white}
 .confirm-trial .nominee-actions{align-self:end;container-type:inline-size;gap:4%;flex-wrap:nowrap}
 .confirm-trial .watch-button{font-size:5.15cqw;min-height:16cqw;padding:.85em .65em;flex:1}
 @media(max-width:680px){
@@ -162,5 +162,5 @@
 .trial a:is(.host-results,.trial-login):is(:hover,:focus-visible){background:var(--button-hover);color:white}
 .candidate-list .nominee-credit{margin-top:-1px}
 .candidate-list .nominee-cover{flex-shrink:0}
-.candidate-list .nominee-cover:not(.pending)+.nominee-credit strong{font-size:6.3cqw}
+.candidate-list .nominee-cover:not(.pending)+.nominee-credit strong{font-size:var(--game-size,8.2cqw);width:100%;overflow-wrap:anywhere}
 .category-grid .draft-total{display:block;color:var(--nav-accent);font:700 .85rem Gellix,Arial,sans-serif;margin-top:.5rem}
