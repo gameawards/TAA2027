@@ -165,3 +165,9 @@
 .candidate-list .nominee-cover{flex-shrink:0}
 .candidate-list .nominee-cover:not(.pending)+.nominee-credit strong{font-size:var(--game-size,8.2cqw);width:100%;overflow-wrap:anywhere}
 .category-grid .draft-total{display:block;color:var(--nav-accent);font:700 .85rem Gellix,Arial,sans-serif;margin-top:.5rem}
+.profile-tools .profile-chart.active-preview{color:#ffdb85;filter:drop-shadow(0 0 5px #ffb04d88)}
+.preview-status:not(:empty){position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%);z-index:9999;padding:.7rem 1.2rem;text-align:center;color:white;font:700 1rem Gellix,Arial,sans-serif;background:#06252bf5;border:1px solid var(--nav-accent);border-radius:.4rem;pointer-events:none}
+.candidate-list .ballot-button{color:white;font:800 6cqw Gellix,Arial,sans-serif;text-transform:uppercase;padding:0 0 33%;opacity:0;transition:opacity .2s;background:radial-gradient(ellipse 44% 17% at 50% 37%,#00161ed9,transparent)}
+.candidate-list .ballot-button:is(:hover,:focus-visible){opacity:1}
+.candidate-list .ballot-button:disabled{cursor:default}
+.vote-preview .nominee-credit strong{font-size:7cqw;overflow-wrap:anywhere;max-width:100%}

@@ -9,7 +9,8 @@ const conta=(()=>{
    }catch{}
    return configured;
  })();
- const mode=new URLSearchParams(location.search).get('modo');
+ const requested=new URLSearchParams(location.search).get('modo');
+ const mode=requested==='teste'?'previa':requested;
  const base=new URL('./',location.href);
  const oldSite='https://the-axuleia-awards-2027.glovedwillow17.chatgpt.site';
  const client=ready.then(enabled=>enabled?import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm').then(async({createClient})=>{
@@ -59,20 +60,22 @@ const conta=(()=>{
    }
    if(action==='previa'){
      if(!await run(db.rpc('taa_is_host')))throw Error('403');
-     const [games,slots]=await Promise.all([
+     const votes=()=>run(db.from('taa_preview_votes').select('category,game').eq('voter',id));
+     if(value){
+       const {category,game}=value;
+       const table=db.from('taa_preview_votes');
+       if(game===null)await run(table.delete().eq('voter',id).eq('category',category));
+       else await run(table.upsert({voter:id,category,game}));
+       return votes();
+     }
+     const [games,slots,ballots]=await Promise.all([
        run(db.from('taa_draft_games').select('id,title,studio,cover')),
-       run(db.from('taa_draft_slots').select('category,position,game'))
+       run(db.from('taa_draft_slots').select('category,position,game')),votes()
      ]);
-     return {games,slots};
+     return {games,slots,votes:ballots};
    }
    if(action==='apuracao')return {totals:await run(db.rpc('taa_trial_results'))};
-   if(action!=='teste')throw Error('invalid');
-   if(value){
-     const {category,choice}=value;
-     if(choice===0)await run(db.from('taa_trial_votes').delete().eq('voter',id).eq('category',category));
-     else await run(db.from('taa_trial_votes').upsert({voter:id,category,choice}));
-   }
-   return {votes:await run(db.from('taa_trial_votes').select('category,choice').eq('voter',id))};
+   throw Error('invalid');
  }
  return {get configured(){return configured},mode,login,logout,request};
 })();
