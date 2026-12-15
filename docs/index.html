@@ -108,14 +108,14 @@ footer,.inside{max-width:1260px;margin:auto}
 .watch-button::before,.watch-button::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 .watch-button::before{z-index:-1;background:var(--button-hover);opacity:0;transition:opacity 220ms ease}
 .watch-button::after{
-  padding:1.5px;background:linear-gradient(180deg,white 36%,transparent 64%) 0 100%/100% 300% no-repeat;
-  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
-  transition:background-position 480ms ease;
+  box-sizing:border-box;border:1px solid white;box-shadow:inset 0 0 0 1px #ffffff70;
+  mask:linear-gradient(180deg,black 36%,transparent 64%) 0 100%/100% 300% no-repeat;
+  transition:mask-position 480ms ease;
 }
 .watch-button:focus-visible::before,.explore-card.is-active .watch-button::before{opacity:1}
 @media(hover:hover){
   .watch-button:hover::before{opacity:1}
-  .watch-button:hover::after,.explore-card:hover .watch-button::after{background-position:0 0}
+  .watch-button:hover::after,.explore-card:hover .watch-button::after{mask-position:0 0}
 }
 @media(prefers-reduced-motion:reduce){.watch-button::before,.watch-button::after{transition:none}}
 @media(hover:hover){.watch-button:hover .nav-label{--reveal:101%;--line-scale:1}}
@@ -350,7 +350,7 @@ footer,.inside{max-width:1260px;margin:auto}
  #edicao-2024 .clip-slot:not(.playing):hover::after,#edicao-2024 .clip-slot:not(.playing):hover > span{opacity:1}
 }
 </style>
-<link rel="stylesheet" href="./categorias.css?v=20">
+<link rel="stylesheet" href="./categorias.css?v=22">
 <style>.category-title .gold-grain,.candidate-list .video-frame::before{filter:url(#award-gold)}</style>
 <link rel="stylesheet" href="./perfil.css?v=21">
 </head>
@@ -363,9 +363,9 @@ footer,.inside{max-width:1260px;margin:auto}
           .57 1.93 .2 0 -1.43
           0 0 0 1 0"/>
       <feComponentTransfer>
-        <feFuncR type="table" tableValues=".21 .55 .80 .96 1"/>
-        <feFuncG type="table" tableValues=".16 .44 .70 .88 1"/>
-        <feFuncB type="table" tableValues=".09 .25 .45 .68 .98"/>
+        <feFuncR type="table" tableValues=".23 .58 .84 .98 1"/>
+        <feFuncG type="table" tableValues=".155 .425 .68 .855 1"/>
+        <feFuncB type="table" tableValues=".085 .225 .412 .63 .97"/>
       </feComponentTransfer>
     </filter>
     <filter id="soft-lights" color-interpolation-filters="sRGB" primitiveUnits="objectBoundingBox">
