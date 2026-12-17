@@ -335,8 +335,8 @@ footer,.inside{max-width:1260px;margin:auto}
 #edicao-2024 .clip-slot::before,#edicao-2024 .clip-slot::after,#edicao-2024 .clip-slot > span{
   content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #fff;z-index:-1}
 #edicao-2024 .clip-slot::before{transform:translate(-5px,5px)}
-#edicao-2024 .clip-slot::after{transform:translate(-1px,1px);opacity:0;transition:opacity .2s}
-#edicao-2024 .clip-slot > span{transform:translate(3px,-3px);opacity:0;transition:opacity .2s}
+#edicao-2024 .clip-slot::after{transform:translate(0,0);opacity:0;transition:opacity .2s}
+#edicao-2024 .clip-slot > span{transform:translate(5px,-5px);opacity:0;transition:opacity .2s}
 .clip-start{display:grid;place-items:center;position:absolute;inset:0;border:0;padding:0;background:var(--art) center/cover;cursor:pointer}
 .clip-start img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .clip-start svg{position:relative;width:16%}
@@ -347,11 +347,11 @@ footer,.inside{max-width:1260px;margin:auto}
 #edicao-2025 .tilting .clip-face::after{opacity:.08}
 #edicao-2025 .playing .clip-face::after{display:none}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- #edicao-2024 .clip-slot:not(.playing):hover .clip-face{transform:translate(6px,-6px)}
+ #edicao-2024 .clip-slot:not(.playing):hover .clip-face{transform:translate(10px,-10px)}
  #edicao-2024 .clip-slot:not(.playing):hover::after,#edicao-2024 .clip-slot:not(.playing):hover > span{opacity:1}
 }
 </style>
-<link rel="stylesheet" href="./categorias.css?v=26">
+<link rel="stylesheet" href="./categorias.css?v=27">
 <style>.category-title .gold-grain,.candidate-list .video-frame::before{filter:url(#award-gold)}</style>
 <link rel="stylesheet" href="./perfil.css?v=26">
 </head>
@@ -530,7 +530,11 @@ footer,.inside{max-width:1260px;margin:auto}
 <section id="edicao-2026" class="about-block edition"><div class="channel-inner">
 <h2 tabindex="-1">2026</h2>
 <div class="year-row"><div class="year-copy"><h3>A edição de 2026 não aconteceu</h3><p>Por uma série de imprevistos, não realizamos a cerimônia de 2026. O trailer e o teaser registram o que preparamos para aquele ano. Voltamos em dezembro de 2027.</p></div>
-<div class="year-videos"><figure><iframe src="https://www.youtube.com/embed/T6NEa71jiTw" title="TAA 2026 — Trailer oficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><figcaption><a href="https://www.youtube.com/watch?v=T6NEa71jiTw">Trailer oficial</a></figcaption></figure><figure><iframe src="https://www.youtube.com/embed/_qptbLDvXyQ" title="TAA 2026 — Teaser oficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><figcaption><a href="https://www.youtube.com/watch?v=_qptbLDvXyQ">Teaser oficial</a></figcaption></figure></div>
+<div class="year-videos"><figure><div class="clip-slot video-frame"><div class="clip-face asset-surface">
+<button class="clip-start" type="button" aria-label="Reproduzir Trailer oficial de 2026"><img src="https://i.ytimg.com/vi/T6NEa71jiTw/hqdefault.jpg" loading="lazy" alt=""><svg aria-hidden="true" viewBox="0 0 64 46"><rect width="64" height="46" rx="11" fill="#071118" fill-opacity=".9"/><path fill="white" d="M26 12L44 23L26 34Z"/></svg></button>
+<template><iframe src="https://www.youtube.com/embed/T6NEa71jiTw?autoplay=1" title="TAA 2026 — Trailer oficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></template></div></div><figcaption><a href="https://www.youtube.com/watch?v=T6NEa71jiTw">Trailer oficial</a></figcaption></figure><figure><div class="clip-slot video-frame"><div class="clip-face asset-surface">
+<button class="clip-start" type="button" aria-label="Reproduzir Teaser oficial de 2026"><img src="https://i.ytimg.com/vi/_qptbLDvXyQ/hqdefault.jpg" loading="lazy" alt=""><svg aria-hidden="true" viewBox="0 0 64 46"><rect width="64" height="46" rx="11" fill="#071118" fill-opacity=".9"/><path fill="white" d="M26 12L44 23L26 34Z"/></svg></button>
+<template><iframe src="https://www.youtube.com/embed/_qptbLDvXyQ?autoplay=1" title="TAA 2026 — Teaser oficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></template></div></div><figcaption><a href="https://www.youtube.com/watch?v=_qptbLDvXyQ">Teaser oficial</a></figcaption></figure></div>
 </div></div></section>
 <section id="edicao-2025" class="about-block edition"><div class="channel-inner">
 <h2 tabindex="-1">2025</h2>
@@ -704,6 +708,7 @@ for(let i=0;i<81;i++){
 document.querySelectorAll('#edicao-2024 .clip-slot').forEach(slot=>slot.prepend(document.createElement('span')));
 document.querySelectorAll('.year-videos .clip-slot').forEach(slot=>{
   const face=slot.querySelector('.clip-face');
+  if(slot.closest('#edicao-2026'))face.append(document.querySelector('.candidate-list .crescent').cloneNode(true));
   const start=slot.querySelector('.clip-start');
   let frame=0;
   if(start){
@@ -712,7 +717,7 @@ document.querySelectorAll('.year-videos .clip-slot').forEach(slot=>{
     if(img.complete&&!img.naturalWidth)img.remove();
     start.addEventListener('click',()=>{
       cancelAnimationFrame(frame);
-      slot.classList.remove('tilting');slot.classList.add('playing');
+      slot.classList.remove('tilting','video-frame');slot.classList.add('playing');
       frame=0;
       face.style.transform='';
       const video=face.querySelector('template').content.firstElementChild.cloneNode(true);

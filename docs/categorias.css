@@ -5,8 +5,8 @@
 .category-nav a:hover,.category-nav a:focus-visible{color:white}
 .category-nav a:first-child:before,.category-nav a:last-child:after{content:"";width:.52em;height:.52em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(135deg);flex:none}
 .category-nav a:last-child:after{transform:rotate(-45deg)}
-.channel-videos,.nominees-content,.award-panel{--glitter:linear-gradient(118deg,#19110020 0%,#fffdf844 36%,#3418001c 58%,#fffffa56 90%),url(ouro.jpg) center/580px auto #d5be90}
-.channel-videos .video-frame::before{background:var(--glitter);filter:url(#award-gold)}
+.channel-videos,#edicao-2026,.nominees-content,.award-panel{--glitter:linear-gradient(118deg,#19110020 0%,#fffdf844 36%,#3418001c 58%,#fffffa56 90%),url(ouro.jpg) center/580px auto #d5be90}
+.channel-videos .video-frame::before,#edicao-2026 .video-frame::before{background:var(--glitter);filter:url(#award-gold)}
 .vote-count{display:flex;align-items:baseline;gap:.5em;padding:1rem 5% 0;color:white;font:400 clamp(1.1rem,1.35vw,1.35rem)/1.1 "Baskerville Old Face",Georgia,serif}
 .vote-count span{font-size:1.45em}
 .category-stage,.category-directory{padding:clamp(3rem,7svh,7rem) 5% 6rem;text-align:center;min-height:calc(100svh - var(--header-h) - 4rem)}
@@ -20,8 +20,8 @@
 .candidate-list,.category-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.65vw;max-width:1620px;margin:clamp(2.5rem,6vh,5rem) auto 0;padding:0;list-style:none}
 .candidate-list{width:94%;max-width:1510px;gap:2.1vw}
 .candidate-list li{min-width:0;container-type:inline-size}
-.candidate-list .video-frame::before{background:var(--glitter);inset:4% -4.75%}
-.candidate-list .video-frame{background:transparent;--waist:polygon(100.000% 0.000%,98.612% 4.167%,97.525% 8.333%,96.643% 12.500%,95.914% 16.667%,95.310% 20.833%,94.810% 25.000%,94.404% 29.167%,94.080% 33.333%,93.835% 37.500%,93.662% 41.667%,93.558% 45.833%,93.525% 50.000%,93.558% 54.167%,93.662% 58.333%,93.835% 62.500%,94.080% 66.667%,94.404% 70.833%,94.810% 75.000%,95.310% 79.167%,95.914% 83.333%,96.643% 87.500%,97.525% 91.667%,98.612% 95.833%,100.000% 100.000%,0.000% 100.000%,1.388% 95.833%,2.474% 91.667%,3.357% 87.500%,4.086% 83.333%,4.690% 79.167%,5.191% 75.000%,5.596% 70.833%,5.920% 66.667%,6.165% 62.500%,6.338% 58.333%,6.442% 54.167%,6.475% 50.000%,6.442% 45.833%,6.338% 41.667%,6.165% 37.500%,5.920% 33.333%,5.596% 29.167%,5.191% 25.000%,4.690% 20.833%,4.086% 16.667%,3.357% 12.500%,2.474% 8.333%,1.388% 4.167%,0.000% 0.000%)}
+.candidate-list .video-frame::before,#edicao-2026 .video-frame::before{background:var(--glitter);inset:4% -4.75%}
+.candidate-list .video-frame,#edicao-2026 .video-frame{background:transparent;--waist:polygon(100.000% 0.000%,98.612% 4.167%,97.525% 8.333%,96.643% 12.500%,95.914% 16.667%,95.310% 20.833%,94.810% 25.000%,94.404% 29.167%,94.080% 33.333%,93.835% 37.500%,93.662% 41.667%,93.558% 45.833%,93.525% 50.000%,93.558% 54.167%,93.662% 58.333%,93.835% 62.500%,94.080% 66.667%,94.404% 70.833%,94.810% 75.000%,95.310% 79.167%,95.914% 83.333%,96.643% 87.500%,97.525% 91.667%,98.612% 95.833%,100.000% 100.000%,0.000% 100.000%,1.388% 95.833%,2.474% 91.667%,3.357% 87.500%,4.086% 83.333%,4.690% 79.167%,5.191% 75.000%,5.596% 70.833%,5.920% 66.667%,6.165% 62.500%,6.338% 58.333%,6.442% 54.167%,6.475% 50.000%,6.442% 45.833%,6.338% 41.667%,6.165% 37.500%,5.920% 33.333%,5.596% 29.167%,5.191% 25.000%,4.690% 20.833%,4.086% 16.667%,3.357% 12.500%,2.474% 8.333%,1.388% 4.167%,0.000% 0.000%)}
 .candidate-list .asset-surface{position:relative;background:#042932;height:100%}
 .nominee-cover{width:100%;aspect-ratio:1.12;overflow:hidden}
 .nominee-cover img{display:block;width:100%;height:100%;object-fit:cover}
@@ -33,7 +33,7 @@
 .pending + .nominee-credit span{font:400 8cqw/1.1 "Baskerville Old Face",Georgia,serif}
 .crescent{position:absolute;inset:auto 0 0;width:100%;height:46%;fill:#519099;pointer-events:none;opacity:0;mask-image:linear-gradient(to bottom,transparent 40%,#000 60%);mask-size:100% 300%;mask-position:0 0;transition:mask-position .48s ease,opacity .32s ease}
 @media(hover:hover){
-.candidate-list li:hover .crescent{opacity:1;mask-position:0 100%}
+.candidate-list li:hover .crescent,#edicao-2026 .video-frame:hover .crescent{opacity:1;mask-position:0 100%}
 }
 @media(prefers-reduced-motion:reduce){.crescent{transition:none}}
 @keyframes category-sweep{0%,24%{mask-position:100% center}100%{mask-position:0% center}}
@@ -108,9 +108,9 @@
 .candidate-list .unchosen{filter:grayscale(1)}
 .candidate-list .picked{--edge:var(--waist)}
 .candidate-list .picked::before{opacity:1;transform:scale(1)}
-.candidate-list .picked .crescent,.candidate-list li:has(:focus-visible) .crescent{opacity:1;mask-position:0 100%}
+.candidate-list .picked .crescent,.candidate-list li:has(:focus-visible) .crescent,#edicao-2026 .video-frame:focus-within .crescent{opacity:1;mask-position:0 100%}
 @media(hover:hover){
- .candidate-list .video-frame:hover{transform:scale(1.06)}
+ .candidate-list .video-frame:hover,#edicao-2026 .video-frame:hover{transform:scale(1.06)}
 }
 .candidate-list .picked{transform:scale(1.06)}
 @media(prefers-reduced-motion:reduce){
@@ -171,3 +171,9 @@
 .candidate-list .ballot-button:is(:hover,:focus-visible){opacity:1}
 .candidate-list .ballot-button:disabled{cursor:default}
 .vote-preview .nominee-credit strong{font-size:7cqw;overflow-wrap:anywhere;max-width:100%}
+
+#edicao-2026 .video-frame{transition:transform 280ms var(--ease)}
+#edicao-2026 .video-frame:is(:hover,:focus-within){z-index:1}
+@media(prefers-reduced-motion:reduce){
+ #edicao-2026 .video-frame,#edicao-2026 .video-frame:hover{transition:none;transform:none}
+}
