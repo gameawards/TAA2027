@@ -351,7 +351,7 @@ footer,.inside{max-width:1260px;margin:auto}
  #edicao-2024 .clip-slot:not(.playing):hover::after,#edicao-2024 .clip-slot:not(.playing):hover > span{opacity:1}
 }
 </style>
-<link rel="stylesheet" href="./categorias.css?v=27">
+<link rel="stylesheet" href="./categorias.css?v=28">
 <style>.category-title .gold-grain,.candidate-list .video-frame::before{filter:url(#award-gold)}</style>
 <link rel="stylesheet" href="./perfil.css?v=26">
 </head>
@@ -708,7 +708,6 @@ for(let i=0;i<81;i++){
 document.querySelectorAll('#edicao-2024 .clip-slot').forEach(slot=>slot.prepend(document.createElement('span')));
 document.querySelectorAll('.year-videos .clip-slot').forEach(slot=>{
   const face=slot.querySelector('.clip-face');
-  if(slot.closest('#edicao-2026'))face.append(document.querySelector('.candidate-list .crescent').cloneNode(true));
   const start=slot.querySelector('.clip-start');
   let frame=0;
   if(start){
