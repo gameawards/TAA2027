@@ -186,8 +186,8 @@
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
  /* Each bar owns its crop. The bottom of the header and top of the
     secondary bar both meet at y=200 of the same 400px drawing. */
- background-image:url(orbitas.svg?v=33),url(estrelas.svg),linear-gradient(115deg,#62cbdf0c,transparent 32%,#0002 58%,#6cb6ca0c);
- background-size:1840px 400px,395px 132px,cover;
+ background-image:url(orbitas.svg?v=34),url(estrelas.svg),linear-gradient(115deg,#62cbdf0c,transparent 32%,#0002 58%,#6cb6ca0c);
+ background-size:1840px 400px,435px 147px,cover;
  background-repeat:repeat-x,repeat,no-repeat;
  background-position:center -200px,center top,center;
  opacity:.76;mask-image:linear-gradient(90deg,black,#000a 34% 66%,black)
@@ -208,7 +208,7 @@
 /* Orbit centers and periods belong to the card position across all categories. */
 .candidate-list li:nth-child(1){
  --a:66cqw;--ax:14%;--ay:92%;--phase:-6deg;--period:29s;
- --b:38cqw;--bx:40%;--by:0%;--start:158deg;--time:19s;--stars:0 0
+ --b:32cqw;--bx:87%;--by:14%;--start:181deg;--time:19s;--stars:0 0
 }
 .candidate-list li:nth-child(2){
  --a:43cqw;--ax:12%;--ay:10%;--phase:171deg;--period:22s;--direction:reverse;
@@ -220,11 +220,11 @@
 }
 .candidate-list li:nth-child(4){
  --a:93cqw;--ax:22%;--ay:-42%;--phase:183deg;--period:40s;--direction:reverse;
- --b:25cqw;--bx:86%;--by:66%;--start:242deg;--time:17s;--counter:normal;--stars:0 -13px
+ --b:29cqw;--bx:86%;--by:66%;--start:242deg;--time:17s;--counter:normal;--stars:0 -13px
 }
 .candidate-list li:nth-child(5){
- --a:36cqw;--ax:18%;--ay:63%;--phase:-14deg;--period:21s;
- --b:67cqw;--bx:50%;--by:-6%;--start:138deg;--time:27s;--stars:0 8px
+ --a:70cqw;--ax:17%;--ay:58%;--phase:-40deg;--period:32s;--mirror:-1;
+ --b:42cqw;--bx:17%;--by:58%;--start:158deg;--time:18s;--stars:0 21px
 }
 @media (any-hover:hover){
  .candidate-list .nominee-credit{isolation:isolate;overflow:hidden;pointer-events:none}
@@ -235,12 +235,12 @@
  .candidate-list li:hover .nominee-credit::before,
  .candidate-list li:hover .nominee-credit::after{
   content:"";position:absolute;pointer-events:none;z-index:-1;aspect-ratio:1;
-  opacity:.76;width:var(--a);left:var(--ax);top:var(--ay);border-radius:50%;
+  opacity:.66;width:var(--a);left:var(--ax);top:var(--ay);border-radius:50%;
   background:radial-gradient(circle at 50% 5%,transparent 1cqw,#cbf6ffad 1.1cqw 1.35cqw,transparent 1.52cqw),
    radial-gradient(circle at 95% 50%,transparent .61cqw,#cbf6ff98 .73cqw .96cqw,transparent 1.15cqw),
    radial-gradient(circle at 5% 50%,#cbf6ff9c .46cqw,transparent .72cqw),
    radial-gradient(closest-side,transparent calc(90% - .85px),#bbf2ff54 90%,transparent calc(90% + .85px));
-  transform:translate(-50%,-50%) rotate(var(--phase))
+  transform:translate(-50%,-50%) scaleX(var(--mirror,1)) rotate(var(--phase))
  }
  .candidate-list li:hover .nominee-credit::after{
   width:var(--b);left:var(--bx);top:var(--by);--phase:var(--start)
@@ -252,6 +252,6 @@
  .candidate-list li:hover .nominee-credit::after{animation:orbit-credit var(--time) linear infinite var(--counter,reverse)}
 }
 @keyframes orbit-credit{
- from{transform:translate(-50%,-50%) rotate(var(--phase))}
- to{transform:translate(-50%,-50%) rotate(calc(var(--phase) + 1turn))}
+ from{transform:translate(-50%,-50%) scaleX(var(--mirror,1)) rotate(var(--phase))}
+ to{transform:translate(-50%,-50%) scaleX(var(--mirror,1)) rotate(calc(var(--phase) + 1turn))}
 }

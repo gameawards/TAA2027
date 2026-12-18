@@ -7,7 +7,6 @@
   <circle cx="913" cy="164" r="81"/>
   <circle cx="1370" cy="354" r="211"/>
   <circle cx="1554" cy="233" r="122"/>
-  <circle cx="1715" cy="143" r="78"/>
  </g>
  <g stroke-opacity=".24">
   <circle cx="117.94" cy="175.05" r="4"/>
@@ -17,6 +16,5 @@
   <circle cx="992.23" cy="180.84" r="6"/>
   <circle cx="1472.29" cy="169.46" r="5"/>
   <circle cx="1450.54" cy="168.35" r="8"/>
-  <circle cx="1648.85" cy="184.33" r="3"/>
  </g>
 </svg>
