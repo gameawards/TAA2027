@@ -54,10 +54,10 @@ function changeAward(index){
 }
 
 const categoryLights=document.querySelector('.category-lights');
-for(let n=0;n<42;n++){
+for(let n=0;n<28;n++){
   const light=document.createElement('i');
   const speed=13+(n%7)*1.1;
-  light.style.cssText='--x:'+(-28+n*47%126)+'%;--time:'+speed+'s;--delay:-'+(speed*(n*.618034%1))+'s;--len:'+(48+n%5*13)+'px;color:'+(n%3?'#72d8ee':'#ec9147');
+  light.style.cssText='--x:'+(-28+n*47%126)+'%;--time:'+speed+'s;--delay:-'+(speed*(n*.618034%1))+'s;--len:'+(30+n%5*7)+'px;color:'+(n%3?'#72d8ee':'#ec9147');
   categoryLights.append(light);
 }
 
