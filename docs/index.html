@@ -66,7 +66,7 @@ footer,.inside{max-width:1260px;margin:auto}
 .channel::after{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
   background:radial-gradient(ellipse 55% 45% at left top,rgba(242,163,102,.22),transparent 88%),
-    radial-gradient(ellipse 94% 86% at right bottom,rgba(4,72,84,var(--cyan-edge,.92)),rgba(4,72,84,var(--cyan-middle,.47)) 44%,transparent 91%);
+    radial-gradient(ellipse 94% 86% at right bottom,rgba(4,72,84,.92),rgba(4,72,84,.47) 44%,transparent 91%);
 }
 .channel-inner{--video-gap:clamp(2.25rem,5.6vw,6rem);max-width:1650px;margin:auto}
 .channel h2{font:800 clamp(2rem,4vw,4.1rem)/1.1 Gellix,Arial,sans-serif;letter-spacing:.01em;margin:0 0 clamp(2.75rem,5.5vw,5.5rem)}
@@ -218,7 +218,6 @@ footer,.inside{max-width:1260px;margin:auto}
 .about-page .intro-taa .guide-description{font:800 clamp(1rem,1.36vw,1.6rem)/1.35 Gellix,Arial,sans-serif;max-width:46ch;text-transform:uppercase;color:white;text-wrap:pretty}
 .question-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.4rem,3.4vw,4rem)}
 #evento .question-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.about-page:has([data-view="faq"]:not([hidden])){--cyan-edge:.38;--cyan-middle:.18}
 #faq-inicio .split-title span{margin-top:-.035em}
 .question-grid article{border:1px solid #176373;border-image:var(--button-hover) 1;padding:clamp(1.4rem,2.1vw,2.6rem);background:#05121785}
 .question-grid h3{font:800 clamp(1.38rem,1.91vw,2.3rem)/1.14 Gellix,Arial,sans-serif;color:var(--nav-accent);margin:0 0 1.4rem;text-wrap:pretty}
