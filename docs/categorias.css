@@ -12,9 +12,10 @@
 .vote-count span{font-size:1.45em}
 .category-stage,.category-directory{padding:clamp(3rem,7svh,7rem) 5% 6rem;text-align:center;min-height:calc(100svh - var(--header-h) - 4rem)}
 .category-stage{padding-top:clamp(1.4rem,4svh,4rem);min-height:calc(100svh - var(--header-h) - 6.5rem)}
-.about-page .category-title{position:relative;margin:0 auto;font:400 clamp(2.8rem,5.6vw,7rem)/1.06 "Baskerville Old Face",Georgia,serif;text-wrap:balance;color:var(--nav-accent);filter:drop-shadow(0 0 .09em #ffad664d);width:fit-content;padding:.08em .05em 0}
+.about-page .category-title{position:relative;margin:0 auto;font:400 clamp(2.8rem,5.6vw,7rem)/1.06 "Baskerville Old Face",Georgia,serif;text-wrap:balance;color:var(--nav-accent);filter:drop-shadow(0 0 .09em #ffad664d);width:fit-content;padding:.08em .2em 0;display:flow-root}
 @supports (background-clip:text){
-.category-title .gold-grain{display:block;background:var(--glitter);background-clip:text;color:transparent}
+/* Leave room for Baskerville's overhang and descenders inside the text mask. */
+.category-title .gold-grain{display:block;padding:.1em .2em .22em;margin:-.1em -.2em -.22em;background:var(--glitter);background-clip:text;color:transparent}
 }
 .category-title[data-gleam]::after{content:attr(data-gleam);position:absolute;inset:0;padding:inherit;color:white;text-shadow:0 0 .105em #fffefaed;mask-image:linear-gradient(125deg,transparent 41%,#000 48.5%,#000 51.5%,transparent 59%);mask-size:300% 100%;mask-repeat:no-repeat;animation:category-sweep 5.9s linear infinite;pointer-events:none}
 .about-page .category-stage p{margin:.75rem auto 0;font:800 clamp(1rem,1.45vw,1.7rem)/1.2 Gellix,Arial,sans-serif;color:#fff;text-transform:uppercase}
@@ -139,6 +140,7 @@
 .vote-stars span:nth-of-type(2){width:25%;left:30%;top:0}
 .vote-stars span:nth-of-type(3){width:78%;left:90%;top:108%}
 .vote-stars span:nth-of-type(4){width:38%;left:97%;top:48%}
+.profile-sheet .vote-stars span:nth-of-type(3){opacity:.38}
 .vote-info{align-self:stretch;container-type:inline-size;display:flex;flex-direction:column}
 .vote-info h2{margin-block:auto}
 .vote-question{margin:0;font:800 5.45cqw/1.2 Gellix,Arial,sans-serif;letter-spacing:.08em;color:var(--nav-accent)}
@@ -237,30 +239,63 @@
 }
 @media (any-hover:hover){
  .candidate-list .nominee-credit{isolation:isolate;overflow:hidden;pointer-events:none}
- .candidate-list li:hover .nominee-credit{
+ .candidate-list .nominee-credit strong::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;opacity:0;
   background-image:url(estrelas.svg),radial-gradient(ellipse at var(--ax) var(--ay),#3396a13b,transparent 64%),linear-gradient(116deg,#053441,#02242c 52%,#103741);
   background-position:var(--stars),center,center;background-size:87cqw auto,cover,cover
  }
- .candidate-list li:hover .nominee-credit::before,
- .candidate-list li:hover .nominee-credit::after{
+ .candidate-list .nominee-credit::before,
+ .candidate-list .nominee-credit::after{
   content:"";position:absolute;pointer-events:none;z-index:-1;aspect-ratio:1;
-  opacity:.66;width:var(--a);left:var(--ax);top:var(--ay);border-radius:50%;
+  opacity:0;width:var(--a);left:var(--ax);top:var(--ay);border-radius:50%;
   background:radial-gradient(circle at 50% 5%,transparent 1cqw,#cbf6ffad 1.1cqw 1.35cqw,transparent 1.52cqw),
    radial-gradient(circle at 95% 50%,transparent .61cqw,#cbf6ff98 .73cqw .96cqw,transparent 1.15cqw),
    radial-gradient(circle at 5% 50%,#cbf6ff9c .46cqw,transparent .72cqw),
    radial-gradient(closest-side,transparent calc(90% - .85px),#bbf2ff54 90%,transparent calc(90% + .85px));
   transform:translate(-50%,-50%) scaleX(var(--mirror,1)) rotate(var(--phase))
  }
- .candidate-list li:hover .nominee-credit::after{
+ .candidate-list .nominee-credit::after{
   width:var(--b);left:var(--bx);top:var(--by);--phase:var(--start)
  }
+ .candidate-list li:hover .nominee-credit strong::before{opacity:1}
+ .candidate-list li:hover .nominee-credit::before,.candidate-list li:hover .nominee-credit::after{opacity:.66}
  .candidate-list li:hover .nominee-credit :is(strong,span){text-shadow:0 1px 3px #021f28}
 }
 @media (any-hover:hover) and (prefers-reduced-motion:no-preference){
- .candidate-list li:hover .nominee-credit::before{animation:orbit-credit var(--period) linear infinite var(--direction,normal)}
- .candidate-list li:hover .nominee-credit::after{animation:orbit-credit var(--time) linear infinite var(--counter,reverse)}
+ .candidate-list li .nominee-credit::before{animation:orbit-credit var(--period) linear infinite var(--direction,normal)}
+ .candidate-list li .nominee-credit::after{animation:orbit-credit var(--time) linear infinite var(--counter,reverse)}
+}
+@media (any-hover:hover){
+ .candidate-list li:not(:hover) .nominee-credit::before,
+ .candidate-list li:not(:hover) .nominee-credit::after{animation-play-state:paused}
 }
 @keyframes orbit-credit{
  from{transform:translate(-50%,-50%) scaleX(var(--mirror,1)) rotate(var(--phase))}
  to{transform:translate(-50%,-50%) scaleX(var(--mirror,1)) rotate(calc(var(--phase) + 1turn))}
+}
+
+/* Keep the category grid and the 2024/2025 archive effects on their own timings. */
+@media (prefers-reduced-motion:no-preference){
+ :root{--hover-curve:cubic-bezier(.25,.65,.3,1)}
+ .nav-label:not(.logo-label),.logo-fill,.nav-label::after,
+ .watch-button::before,.explore-card::after,.candidate-list .ballot-button{
+  transition-duration:.38s;transition-timing-function:var(--hover-curve)
+ }
+ .watch-button::after{transition-duration:.6s}
+ .explore-card:is(.is-active,.is-leaving)::before{animation-duration:.48s;animation-timing-function:ease-in-out}
+ .video-frame,.video-frame iframe,.video-frame .asset-surface,.video-frame::before,
+ .candidate-list .video-frame,#edicao-2026 .video-frame{
+  transition-duration:.46s;transition-timing-function:var(--hover-curve)
+ }
+ .candidate-list .crescent{transition:mask-position .6s var(--hover-curve),opacity .42s ease}
+ .candidate-list .nominee-credit::before,.candidate-list .nominee-credit::after,
+ .candidate-list .nominee-credit strong::before{transition:opacity .38s ease}
+ .candidate-list .nominee-credit :is(strong,span){transition:text-shadow .38s ease}
+ .footer-social a,.question-grid a,.profile-links a,.about-menu button:not([data-target="edicao-2024"],[data-target="edicao-2025"]),
+ #account,.profile-chart,.trial a,.watch-button{
+  transition:color .36s ease,background-color .36s ease
+ }
+ #account .portrait,.profile-sheet .options .portrait,.award-panel button.panel-close{
+  transition:box-shadow .35s ease,color .35s ease,transform .38s var(--hover-curve)
+ }
 }
