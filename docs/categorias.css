@@ -184,13 +184,15 @@
 .broadcast > .broadcast-inner{position:relative;isolation:isolate}
 :is(.site-header,.broadcast-inner)::before{
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:url(orbitas.svg?v=32) var(--orbit-offset,center) center repeat-x,
-   url(estrelas.svg) var(--stars-offset,center) / 395px 132px repeat,
-   linear-gradient(115deg,#62cbdf0c,transparent 32%,#0002 58%,#6cb6ca0c);
+ /* Each bar owns its crop. The bottom of the header and top of the
+    secondary bar both meet at y=200 of the same 400px drawing. */
+ background-image:url(orbitas.svg?v=33),url(estrelas.svg),linear-gradient(115deg,#62cbdf0c,transparent 32%,#0002 58%,#6cb6ca0c);
+ background-size:1840px 400px,395px 132px,cover;
+ background-repeat:repeat-x,repeat,no-repeat;
+ background-position:center -200px,center top,center;
  opacity:.76;mask-image:linear-gradient(90deg,black,#000a 34% 66%,black)
 }
-.about-menu{--orbit-offset:64px;--stars-offset:76px 12px}
-.broadcast > .broadcast-inner{--orbit-offset:-228px;--stars-offset:11px 24px}
+.site-header::before{background-position:center calc(100% + 200px),center bottom,center}
 #edicao-2026 .rings i::after{
  content:"";position:absolute;top:0;left:50%;transform:translate(-50%,calc(-50% - .5px));
  width:clamp(6px,.85vw,15px);aspect-ratio:1;border:1px solid #b4ebf247;border-radius:50%
@@ -206,7 +208,7 @@
 /* Orbit centers and periods belong to the card position across all categories. */
 .candidate-list li:nth-child(1){
  --a:66cqw;--ax:14%;--ay:92%;--phase:-6deg;--period:29s;
- --b:32cqw;--bx:87%;--by:14%;--start:181deg;--time:19s;--stars:0 0
+ --b:38cqw;--bx:40%;--by:0%;--start:158deg;--time:19s;--stars:0 0
 }
 .candidate-list li:nth-child(2){
  --a:43cqw;--ax:12%;--ay:10%;--phase:171deg;--period:22s;--direction:reverse;
@@ -214,7 +216,7 @@
 }
 .candidate-list li:nth-child(3){
  --a:70cqw;--ax:83%;--ay:58%;--phase:-40deg;--period:32s;
- --b:42cqw;--bx:83%;--by:58%;--start:158deg;--time:18s;--stars:0 21px
+ --b:46cqw;--bx:64%;--by:110%;--start:28deg;--time:18s;--stars:0 21px
 }
 .candidate-list li:nth-child(4){
  --a:93cqw;--ax:22%;--ay:-42%;--phase:183deg;--period:40s;--direction:reverse;
@@ -222,7 +224,7 @@
 }
 .candidate-list li:nth-child(5){
  --a:36cqw;--ax:18%;--ay:63%;--phase:-14deg;--period:21s;
- --b:58cqw;--bx:76%;--by:-6%;--start:152deg;--time:27s;--stars:0 8px
+ --b:67cqw;--bx:50%;--by:-6%;--start:138deg;--time:27s;--stars:0 8px
 }
 @media (any-hover:hover){
  .candidate-list .nominee-credit{isolation:isolate;overflow:hidden;pointer-events:none}
@@ -233,7 +235,7 @@
  .candidate-list li:hover .nominee-credit::before,
  .candidate-list li:hover .nominee-credit::after{
   content:"";position:absolute;pointer-events:none;z-index:-1;aspect-ratio:1;
-  width:var(--a);left:var(--ax);top:var(--ay);border-radius:50%;
+  opacity:.76;width:var(--a);left:var(--ax);top:var(--ay);border-radius:50%;
   background:radial-gradient(circle at 50% 5%,transparent 1cqw,#cbf6ffad 1.1cqw 1.35cqw,transparent 1.52cqw),
    radial-gradient(circle at 95% 50%,transparent .61cqw,#cbf6ff98 .73cqw .96cqw,transparent 1.15cqw),
    radial-gradient(circle at 5% 50%,#cbf6ff9c .46cqw,transparent .72cqw),
