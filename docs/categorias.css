@@ -182,16 +182,15 @@
 
 /* Transparent layers keep the original navigation colors and sticky behavior. */
 .broadcast > .broadcast-inner{position:relative;isolation:isolate}
-:is(.site-header,.broadcast-inner,.category-nav)::before{
+:is(.site-header,.broadcast-inner)::before{
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:url(orbitas.svg) var(--orbit-offset,center) center repeat-x,
-   url(estrelas.svg) var(--stars-offset,center) repeat,
+ background:url(orbitas.svg?v=32) var(--orbit-offset,center) center repeat-x,
+   url(estrelas.svg) var(--stars-offset,center) / 395px 132px repeat,
    linear-gradient(115deg,#62cbdf0c,transparent 32%,#0002 58%,#6cb6ca0c);
- opacity:.82;mask-image:linear-gradient(90deg,black,#000a 34% 66%,black)
+ opacity:.76;mask-image:linear-gradient(90deg,black,#000a 34% 66%,black)
 }
 .about-menu{--orbit-offset:64px;--stars-offset:76px 12px}
 .broadcast > .broadcast-inner{--orbit-offset:-228px;--stars-offset:11px 24px}
-.category-nav::before{--orbit-offset:312px;--stars-offset:54px 30px;mix-blend-mode:multiply;filter:brightness(.35);opacity:.57}
 #edicao-2026 .rings i::after{
  content:"";position:absolute;top:0;left:50%;transform:translate(-50%,calc(-50% - .5px));
  width:clamp(6px,.85vw,15px);aspect-ratio:1;border:1px solid #b4ebf247;border-radius:50%
@@ -204,26 +203,53 @@
 #edicao-2026 .rings i:nth-child(6){transform:translate(-50%,-50%) rotate(59deg)}
 #edicao-2026 .rings i:nth-child(7){transform:translate(-50%,-50%) rotate(-32deg)}
 #edicao-2026 .rings i:nth-child(n+5)::after{width:clamp(4px,.46vw,8px)}
-/* Only the label receives the orbit layers, even on a selected game. */
-@media (hover:hover) and (pointer:fine){
- .candidate-list .nominee-credit{isolation:isolate;overflow:hidden}
+/* Orbit centers and periods belong to the card position across all categories. */
+.candidate-list li:nth-child(1){
+ --a:66cqw;--ax:14%;--ay:92%;--phase:-6deg;--period:29s;
+ --b:32cqw;--bx:87%;--by:14%;--start:181deg;--time:19s;--stars:0 0
+}
+.candidate-list li:nth-child(2){
+ --a:43cqw;--ax:12%;--ay:10%;--phase:171deg;--period:22s;--direction:reverse;
+ --b:84cqw;--bx:77%;--by:115%;--start:24deg;--time:38s;--counter:normal;--stars:36% 11px
+}
+.candidate-list li:nth-child(3){
+ --a:70cqw;--ax:83%;--ay:58%;--phase:-40deg;--period:32s;
+ --b:42cqw;--bx:83%;--by:58%;--start:158deg;--time:18s;--stars:0 21px
+}
+.candidate-list li:nth-child(4){
+ --a:93cqw;--ax:22%;--ay:-42%;--phase:183deg;--period:40s;--direction:reverse;
+ --b:25cqw;--bx:86%;--by:66%;--start:242deg;--time:17s;--counter:normal;--stars:0 -13px
+}
+.candidate-list li:nth-child(5){
+ --a:36cqw;--ax:18%;--ay:63%;--phase:-14deg;--period:21s;
+ --b:58cqw;--bx:76%;--by:-6%;--start:152deg;--time:27s;--stars:0 8px
+}
+@media (any-hover:hover){
+ .candidate-list .nominee-credit{isolation:isolate;overflow:hidden;pointer-events:none}
  .candidate-list li:hover .nominee-credit{
-  background-image:url(estrelas.svg),radial-gradient(ellipse at 10% 10%,#3396a12b,transparent 64%),linear-gradient(116deg,#053441,#02242c 52%,#103741);
-  background-size:96cqw auto,cover,cover
+  background-image:url(estrelas.svg),radial-gradient(ellipse at var(--ax) var(--ay),#3396a13b,transparent 64%),linear-gradient(116deg,#053441,#02242c 52%,#103741);
+  background-position:var(--stars),center,center;background-size:87cqw auto,cover,cover
  }
  .candidate-list li:hover .nominee-credit::before,
  .candidate-list li:hover .nominee-credit::after{
   content:"";position:absolute;pointer-events:none;z-index:-1;aspect-ratio:1;
-  width:65cqw;left:-14cqw;top:15%;border-radius:50%;
-  background:radial-gradient(circle at 50% 5%,transparent .92cqw,#cbf6ff94 1cqw 1.22cqw,transparent 1.38cqw),
-   radial-gradient(circle at 95% 50%,transparent .58cqw,#cbf6ff80 .68cqw .91cqw,transparent 1.05cqw),
-   radial-gradient(closest-side,transparent calc(90% - .6px),#bbf2ff38 90%,transparent calc(90% + .65px));
-  transform:rotate(18deg)
+  width:var(--a);left:var(--ax);top:var(--ay);border-radius:50%;
+  background:radial-gradient(circle at 50% 5%,transparent 1cqw,#cbf6ffad 1.1cqw 1.35cqw,transparent 1.52cqw),
+   radial-gradient(circle at 95% 50%,transparent .61cqw,#cbf6ff98 .73cqw .96cqw,transparent 1.15cqw),
+   radial-gradient(circle at 5% 50%,#cbf6ff9c .46cqw,transparent .72cqw),
+   radial-gradient(closest-side,transparent calc(90% - .85px),#bbf2ff54 90%,transparent calc(90% + .85px));
+  transform:translate(-50%,-50%) rotate(var(--phase))
  }
- .candidate-list li:hover .nominee-credit::after{width:49cqw;left:62%;top:-40%;transform:rotate(172deg)}
+ .candidate-list li:hover .nominee-credit::after{
+  width:var(--b);left:var(--bx);top:var(--by);--phase:var(--start)
+ }
+ .candidate-list li:hover .nominee-credit :is(strong,span){text-shadow:0 1px 3px #021f28}
 }
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .candidate-list li:hover .nominee-credit::before{animation:orbit-credit 32s linear infinite}
- .candidate-list li:hover .nominee-credit::after{animation:orbit-credit 24s linear infinite reverse}
+@media (any-hover:hover) and (prefers-reduced-motion:no-preference){
+ .candidate-list li:hover .nominee-credit::before{animation:orbit-credit var(--period) linear infinite var(--direction,normal)}
+ .candidate-list li:hover .nominee-credit::after{animation:orbit-credit var(--time) linear infinite var(--counter,reverse)}
 }
-@keyframes orbit-credit{to{rotate:1turn}}
+@keyframes orbit-credit{
+ from{transform:translate(-50%,-50%) rotate(var(--phase))}
+ to{transform:translate(-50%,-50%) rotate(calc(var(--phase) + 1turn))}
+}
