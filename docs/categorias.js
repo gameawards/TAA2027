@@ -53,11 +53,22 @@ function changeAward(index){
   ],{duration:270,easing:'cubic-bezier(.18,.68,.28,1)'});
 }
 
+// R2 distributes horizontal position and initial progress across a plane.
+// Small, repeatable offsets break up the lattice without a startup burst.
+function lightPath(index,duration,innerPage){
+  const n=index+1;
+  const x=(.5+n*.754877666+.034*Math.sin(n*43.17))%1;
+  const progress=(.5+n*.569840291+.038*Math.sin(n*71.43))%1;
+  // Cover the full horizontal travel, even on portrait screens.
+  const start=innerPage ? `calc(${100*x}% - ${49*(1-x)}cqh)` : (-26+x*122)+'%';
+  return `--x:${start};--time:${duration}s;--delay:${-progress*duration}s`;
+}
 const categoryLights=document.querySelector('.category-lights');
-for(let n=0;n<42;n++){
+for(let n=0;n<60;n++){
   const light=document.createElement('i');
   const speed=13+(n%7)*1.1;
-  light.style.cssText='--x:'+(-28+n*47%126)+'%;--time:'+speed+'s;--delay:-'+(speed*(n*.618034%1))+'s;--len:'+(48+n%5*13)+'px;color:'+(n%3?'#72d8ee':'#ec9147');
+  light.style.cssText = lightPath(n,speed,true)
+    + ';--len:'+(48+n%5*13)+'px;color:'+(n%3?'#72d8ee':'#ec9147');
   categoryLights.append(light);
 }
 
