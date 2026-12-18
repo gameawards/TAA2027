@@ -21,13 +21,27 @@
  }
  let selected=0,profile=null;
  function select(i){
+   grid.children[selected]?.firstElementChild?.getAnimations?.().forEach(a=>a.cancel());
    selected=i;
    [...grid.children].forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));
  }
  options.forEach((option,i)=>{
    const btn=document.createElement('button');
-   btn.className='portrait';btn.title=option.name;btn.setAttribute('aria-label',option.name);
-   paint(btn,option);btn.onclick=()=>select(i);grid.append(btn);
+   btn.className='avatar-option';btn.title=option.name;btn.setAttribute('aria-label',option.name);
+   const face=document.createElement('span');
+   face.className='portrait';
+   paint(face,option);
+   btn.append(face);
+   btn.onclick=()=>{
+     select(i);
+     if(!face.animate || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+     face.animate([
+       {transform:'perspective(400px) rotateY(0deg)'},
+       {transform:'perspective(400px) rotateY(180deg) scale(.9)',offset:.4},
+       {transform:'perspective(400px) rotateY(360deg)'}
+     ],{duration:680,easing:'cubic-bezier(.3,.05,.15,1)'});
+   };
+   grid.append(btn);
  });
  function render(){
    const connected=!!profile;

@@ -356,7 +356,7 @@ footer,.inside{max-width:1260px;margin:auto}
 </style>
 <link rel="stylesheet" href="./categorias.css?v=36">
 <style>.category-title .gold-grain,.candidate-list .video-frame::before{filter:url(#award-gold)}</style>
-<link rel="stylesheet" href="./perfil.css?v=26">
+<link rel="stylesheet" href="./perfil.css?v=43">
 </head>
 <body id="inicio">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -745,7 +745,7 @@ const glowColors = ['#66b9cc','#ef873d','#b96129','#87d3df','#de7633'];
 for(let i=0;i<90;i++){
   const streak = document.createElement('i');
   const distant = i%4!==0;
-  const duration = (4.2+i%6*.68)*1.4;
+  const duration = (4.2+i%6*.68)*1.75;
   streak.style.cssText = lightPath(i,duration,false)
     + ';--len:'+(5.2+i%7*.8)*1.1+'%;--light:'+(distant ? .48 : .63)+';color:'+glowColors[i%5];
   (distant ? behind : front).append(streak);
@@ -968,4 +968,4 @@ function updateCountdown(now = new Date()) {
 updateCountdown();
 setInterval(updateCountdown, 60000);
 </script>
-<script src="./config.js"></script><script src="./conta.js?v=26"></script><script src="./janelas.js?v=35"></script><script src="./teste.js?v=26"></script><script src="./previa.js?v=26"></script><script src="./perfil.js?v=26"></script></body></html>
+<script src="./config.js"></script><script src="./conta.js?v=26"></script><script src="./janelas.js?v=35"></script><script src="./teste.js?v=26"></script><script src="./previa.js?v=26"></script><script src="./perfil.js?v=43"></script></body></html>
