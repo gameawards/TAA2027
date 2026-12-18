@@ -68,7 +68,7 @@ for(let n=0;n<60;n++){
   const light=document.createElement('i');
   const speed=13+(n%7)*1.1;
   light.style.cssText = lightPath(n,speed,true)
-    + ';--len:'+(48+n%5*13)+'px;color:'+(n%3?'#72d8ee':'#ec9147');
+    + ';--len:'+Math.round((48+n%5*13)*1.1)+'px;color:'+(n%3?'#72d8ee':'#ec9147');
   categoryLights.append(light);
 }
 
