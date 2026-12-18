@@ -5,7 +5,7 @@ const decoratePanel=(()=>{
  const sky=document.createElement('div');
  sky.className='vote-stars';
  sky.setAttribute('aria-hidden','true');
- for(let i=1;i<=42;i++){
+ for(let i=1;i<=50;i++){
    const dot=document.createElement('i');
    dot.style.cssText='left:'+((i*73+i*i*7)%97+1)+'%;top:'+((i*31+i*i*3)%97+1)+'%;opacity:'+(0.12+i%5*.055);
    sky.append(dot);
