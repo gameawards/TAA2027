@@ -209,7 +209,7 @@ footer,.inside{max-width:1260px;margin:auto}
 .sparks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 /* Match the bottom-aligned cover crop of the opening WebP. */
 .sparks.behind{top:auto;width:100%;height:auto;aspect-ratio:1619/971;clip-path:polygon(0.000% 0.000%,23.842% 0.000%,22.483% 7.827%,21.557% 8.239%,21.001% 9.681%,20.321% 13.182%,19.704% 20.288%,19.642% 23.893%,20.198% 24.305%,20.074% 27.806%,21.618% 31.926%,21.186% 32.029%,21.433% 33.677%,22.236% 33.677%,22.359% 34.706%,20.939% 35.530%,20.383% 38.105%,20.754% 41.092%,20.321% 41.504%,21.186% 47.992%,22.359% 47.992%,22.359% 49.846%,20.630% 50.257%,20.692% 51.699%,20.198% 51.596%,18.715% 53.862%,18.530% 54.480%,18.962% 54.892%,18.221% 57.673%,18.345% 62.719%,19.148% 63.234%,19.148% 67.765%,16.677% 68.280%,17.233% 71.576%,15.812% 73.944%,15.442% 76.004%,16.121% 76.519%,14.886% 79.918%,9.883% 100.000%,0.000% 100.000%,0.000% 0.000%,100.000% 0.000%,100.000% 100.000%,27.733% 100.000%,28.474% 93.306%,26.621% 91.658%,27.301% 88.260%,26.621% 85.994%,27.301% 82.286%,26.683% 81.874%,29.092% 74.665%,28.474% 74.356%,29.030% 72.297%,30.636% 71.885%,30.451% 67.765%,31.686% 67.559%,31.686% 65.088%,30.883% 65.191%,30.821% 63.028%,29.957% 63.028%,29.648% 58.702%,28.660% 58.702%,29.648% 57.261%,30.389% 51.905%,29.710% 46.653%,31.254% 30.278%,30.080% 28.939%,29.833% 26.777%,29.401% 26.777%,29.401% 25.438%,28.721% 25.335%,28.474% 23.069%,27.795% 22.863%,28.104% 18.332%,29.154% 10.093%,29.895% 0.000%,100.000% 0.000%,0.000% 0.000%)}
-.sparks i{position:absolute;top:106%;left:var(--x);height:var(--len);width:clamp(2px,.26vw,6px);background:currentColor;filter:blur(clamp(1px,.12vw,3px));animation:rise var(--time) linear var(--delay) infinite}
+.sparks i{position:absolute;top:106%;left:var(--x);height:var(--len);width:clamp(1px,.21vw,5px);background:linear-gradient(transparent,currentColor 28%,transparent);filter:blur(.12vw);animation:rise var(--time) linear var(--delay) infinite}
 @keyframes rise{0%{transform:rotate(22deg);opacity:0}20%,78%{opacity:var(--light)}100%{transform:translate(29vw,-72vw) rotate(22deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.sparks{display:none}}
 /* Apresentação, perguntas e edições compartilham a navegação de Sobre. */
@@ -674,7 +674,7 @@ footer,.inside{max-width:1260px;margin:auto}
 <a href="https://www.youtube.com/@THEAXULEIAAWARDSOFICIAL" aria-label="The Axuléia Awards no YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 4C2 4 1 4.2 1 12s1 8 11 8 11-.2 11-8S22 4 12 4ZM10 8l6.5 4L10 16Z"/></svg></a>
 </nav></footer>
 <script>if(new URLSearchParams(location.search).get("modo")==="teste"&&!location.hash)history.replaceState(null,"",location.search+"#nomeados/jogo-do-ano");</script>
-<script src="./categorias.js?v=38"></script>
+<script src="./categorias.js"></script>
 <script>
 const nominees = document.querySelector('.nominees');
 const layers = [...nominees.querySelectorAll('[data-art]')];
@@ -742,11 +742,11 @@ function prepareReveals(selected) {
 const behind = document.querySelector('.sparks.behind');
 const front = document.querySelector('.sparks.front');
 const glowColors = ['#66b9cc','#ef873d','#b96129','#87d3df','#de7633'];
-for(let i=0;i<54;i++){
+for(let i=0;i<81;i++){
   const streak = document.createElement('i');
   const distant = i%4!==0;
   const duration = (4.2+i%6*.68)*1.4;
-  streak.style.cssText = '--x:'+(-26+(i*47%122))+'%;--time:'+duration+'s;--delay:-'+((i*.618034%1)*duration)+'s;--len:'+(2.8+i%7*.48)+'%;--light:'+(distant ? .34 : .48)+';color:'+glowColors[i%5];
+  streak.style.cssText = '--x:'+(-26+(i*47%122))+'%;--time:'+duration+'s;--delay:-'+((i*.618034%1)*duration)+'s;--len:'+(5.2+i%7*.8)+'%;--light:'+(distant ? .48 : .63)+';color:'+glowColors[i%5];
   (distant ? behind : front).append(streak);
 }
 
