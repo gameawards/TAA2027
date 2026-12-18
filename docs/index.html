@@ -228,7 +228,7 @@ footer,.inside{max-width:1260px;margin:auto}
 .about-page .guide-block+.guide-block{padding-top:1.2rem}
 .about-page .guide-block:last-child{min-height:calc(100svh - var(--header-h) - var(--menu-h))}
 .year-list{display:grid;grid-auto-rows:1fr}
-.year-list .edition{padding:clamp(1.7rem,2.5vw,3.2rem) 5% clamp(2.8rem,4vw,5rem);min-height:clamp(31rem,40vw,54rem);display:flex;align-items:stretch;background-color:#070b0e}
+.year-list .edition{padding:clamp(1.7rem,2.5vw,3.2rem) 5% clamp(2.8rem,4vw,5rem);min-height:calc(100vh - var(--header-h,80px) - var(--menu-h,80px));min-height:calc(100dvh - var(--header-h,80px) - var(--menu-h,80px));display:flex;align-items:stretch;background-color:#070b0e}
 #edicao-2026{isolation:isolate;background-color:#081316;background-image:var(--panel-sky)}
 #edicao-2026 .rings{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
 .rings i{position:absolute;left:var(--x);top:var(--y);width:var(--size);aspect-ratio:1;border:1px solid #abe4e717;border-radius:50%;transform:translate(-50%,-50%)}
@@ -838,6 +838,23 @@ for(const event of ['wheel','touchstart','pointerdown','resize']){
 window.addEventListener('keydown',event=>{
   if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' ','Escape'].includes(event.key)) stopGuideScroll();
 });
+// Relative speed sampled every 2.5% of the reference graph. Integrate
+// each linear segment to keep velocity continuous and end exactly at 1.
+const guideProgress=(()=>{
+  const speed=[
+    0,.03,.07,.13,.22,.34,.50,.64,.76,.87,.96,1,.98,.88,.67,.49,
+    .37,.31,.27,.24,.22,.20,.185,.17,.155,.14,.13,.12,.11,.10,
+    .09,.08,.07,.06,.05,.04,.03,.02,.012,.005,0
+  ];
+  const area=[0];
+  for(let i=1;i<speed.length;i++) area.push(area[i-1]+(speed[i-1]+speed[i])/2);
+  return t=>{
+    if(t>=1) return 1;
+    const x=t*(speed.length-1), i=Math.floor(x), u=x-i;
+    const partial=u*(speed[i]+u*(speed[i+1]-speed[i])/2);
+    return (area[i]+partial)/area[area.length-1];
+  };
+})();
 function scrollGuide(section,menu){
   stopGuideScroll();
   const start=window.scrollY;
@@ -846,11 +863,11 @@ function scrollGuide(section,menu){
   const distance=end-start;
   const move=y=>window.scrollTo({top:y,behavior:'instant'});
   if(motionPreference.matches || Math.abs(distance)<2) return move(end);
-  const duration=Math.min(1350,480+Math.sqrt(Math.abs(distance))*13);
+  const duration=Math.min(1050,390+Math.sqrt(Math.abs(distance))*11);
   const begin=performance.now();
   function step(now){
     const t=Math.max(0,Math.min(1,(now-begin)/duration));
-    move(start+distance*t*t*(3-2*t));
+    move(start+distance*guideProgress(t));
     guideFrame=t<1 ? requestAnimationFrame(step) : 0;
   }
   guideFrame=requestAnimationFrame(step);
