@@ -10,6 +10,7 @@ const decoratePanel=(()=>{
    dot.style.cssText='left:'+((i*73+i*i*7)%97+1)+'%;top:'+((i*31+i*i*3)%97+1)+'%;opacity:'+(0.12+i%5*.055);
    sky.append(dot);
  }
+ document.querySelector('#edicao-2026').prepend(sky.cloneNode(true));
  return (panel,close)=>{
    panel.classList.add('award-panel');
    const x=document.createElement('button');
