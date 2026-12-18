@@ -11,6 +11,8 @@ const decoratePanel=(()=>{
    sky.append(dot);
  }
  document.querySelector('#edicao-2026').prepend(sky.cloneNode(true));
+ // Keep the edition page's own rings separate from the dialogs.
+ for(let n=0;n<4;n++) sky.append(document.createElement('span'));
  return (panel,close)=>{
    panel.classList.add('award-panel');
    const x=document.createElement('button');

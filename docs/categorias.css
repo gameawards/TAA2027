@@ -130,6 +130,15 @@
 .vote-stars{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 .vote-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#b4ebf2}
 .vote-stars i:nth-child(3n){width:3px;height:3px;box-shadow:0 0 5px #c6f6ff88}
+.award-panel .vote-stars i:nth-child(5n){display:none}
+.award-panel .vote-stars span{
+ position:absolute;aspect-ratio:1;border:1px solid #bceaf21c;border-radius:50%;
+ transform:translate(-50%,-50%)
+}
+.vote-stars span:nth-of-type(1){width:59%;left:9%;top:18%}
+.vote-stars span:nth-of-type(2){width:25%;left:30%;top:0}
+.vote-stars span:nth-of-type(3){width:78%;left:90%;top:108%}
+.vote-stars span:nth-of-type(4){width:38%;left:97%;top:48%}
 .vote-info{align-self:stretch;container-type:inline-size;display:flex;flex-direction:column}
 .vote-info h2{margin-block:auto}
 .vote-question{margin:0;font:800 5.45cqw/1.2 Gellix,Arial,sans-serif;letter-spacing:.08em;color:var(--nav-accent)}
@@ -186,8 +195,8 @@
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
  /* Each bar owns its crop. The bottom of the header and top of the
     secondary bar both meet at y=200 of the same 400px drawing. */
- background-image:url(orbitas.svg?v=34),url(estrelas.svg),linear-gradient(115deg,#62cbdf0c,transparent 32%,#0002 58%,#6cb6ca0c);
- background-size:1840px 400px,435px 147px,cover;
+ background-image:url(orbitas.svg?v=34),url(ceu-nav.svg),linear-gradient(115deg,#62cbdf0c,transparent 32%,#0002 58%,#6cb6ca0c);
+ background-size:1840px 400px,1305px 147px,cover;
  background-repeat:repeat-x,repeat,no-repeat;
  background-position:center -200px,center top,center;
  opacity:.76;mask-image:linear-gradient(90deg,black,#000a 34% 66%,black)
