@@ -66,7 +66,7 @@ footer,.inside{max-width:1260px;margin:auto}
 .channel::after{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
   background:radial-gradient(ellipse 55% 45% at left top,rgba(242,163,102,.22),transparent 88%),
-    radial-gradient(ellipse 94% 86% at right bottom,rgba(4,72,84,.92),rgba(4,72,84,.47) 44%,transparent 91%);
+    radial-gradient(ellipse 94% 86% at right bottom,rgba(4,72,84,var(--blue-edge,.92)),rgba(4,72,84,var(--blue-mid,.47)) 44%,transparent 91%);
 }
 .channel-inner{--video-gap:clamp(2.25rem,5.6vw,6rem);max-width:1650px;margin:auto}
 .channel h2{font:800 clamp(2rem,4vw,4.1rem)/1.1 Gellix,Arial,sans-serif;letter-spacing:.01em;margin:0 0 clamp(2.75rem,5.5vw,5.5rem)}
@@ -357,6 +357,47 @@ footer,.inside{max-width:1260px;margin:auto}
 <link rel="stylesheet" href="./categorias.css?v=36">
 <style>.category-title .gold-grain,.candidate-list .video-frame::before{filter:url(#award-gold)}</style>
 <link rel="stylesheet" href="./perfil.css?v=43">
+<style>
+/* The router focuses headings for screen readers. Keep interactive focus rings. */
+.nominees-content :is(h1,h2)[tabindex="-1"]:focus{outline:none}
+.nominees.category-page{--blue-edge:.64;--blue-mid:.32}
+.natal .sparks{display:none!important}
+.snowfall{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1200}
+.snow-cap{display:block;position:absolute;pointer-events:none;z-index:4;bottom:calc(100% - 3px);
+ left:0;width:100%;height:14px;transform-origin:center bottom}
+.navbar .snow-cap{height:7px;bottom:calc(100% - 1px)}
+.logo-label .snow-cap,.hero-symbol-box .snow-cap{width:27%;left:37%;bottom:93%}
+.hero-symbol-box .snow-cap{height:clamp(6px,1vw,17px)}
+.hero-lockup > .snow-cap{left:37%;width:27%;height:clamp(5px,.85vw,14px);bottom:calc(100% - 3px)}
+.category-grid .snow-cap{height:clamp(5px,1.1vh,10px)}
+@media(max-width:680px){
+ .snow-cap{height:9px;bottom:calc(100% - 2px)}
+ .hero-lockup > .snow-cap{bottom:calc(100% - 5px)}
+ .navbar .snow-cap{height:5px}
+}
+@media print{.snowfall,.snow-cap{display:none}}
+</style>
+<script>
+(()=>{
+  const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',month:'numeric',day:'numeric'});
+  let timer;
+  function check(){
+    const now=new Date();
+    const [month,day]=clock.format(now).split('/').map(Number);
+    const active=month===12 && day>=14 && day<=26;
+    if(document.documentElement.classList.contains('natal')!==active){
+      document.documentElement.classList.toggle('natal',active);
+      window.dispatchEvent(new Event('taa-season'));
+    }
+    clearTimeout(timer);
+    timer=setTimeout(check,60000-now.getSeconds()*1000-now.getMilliseconds());
+  }
+  check();
+  window.addEventListener('pageshow',check);
+  document.addEventListener('visibilitychange',check);
+})();
+</script>
+<script defer src="./neve.js?v=44"></script>
 </head>
 <body id="inicio">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -914,6 +955,7 @@ function showPage() {
   document.querySelector('.opening').hidden = !!selected;
   document.querySelector('#home-main').hidden = !!selected;
   panels.forEach(panel => panel.hidden = panel !== selected);
+  nominees.classList.toggle('category-page',index>=0||route==='categorias');
   nominees.classList.toggle('discord-page',route === 'discord');
   activeGuide=menus.find(({menu})=>selected?.contains(menu));
   nominees.classList.toggle('about-page',!!activeGuide||index>=0||route==='categorias');
