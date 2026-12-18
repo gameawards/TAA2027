@@ -20,7 +20,7 @@
    c.fillStyle=ice;
    const a=random(0,7),b=random(0,7);
    function edge(x){
-     const taper=Math.min(1,x/h,(w-x)/h);
+     const taper=Math.min(1,x/Math.min(h,w*.32),(w-x)/Math.min(h,w*.32));
      return h*(.82-taper*(.49+.17*Math.sin(x/h*.94+a)+.105*Math.sin(x/h*2.4+b)+.05*Math.sin(x/h*5)));
    }
    c.beginPath();
@@ -94,9 +94,15 @@
      }
    }
    const observer=new ResizeObserver(entries=>entries.forEach(e=>paintCap(e.target)));
-   function decorate(el){
+   function decorate(el,left=0,width=100){
      const cap=document.createElement('canvas');
      cap.className='snow-cap';cap.setAttribute('aria-hidden','true');
+     if(el.classList.contains('snow-letter')){
+       cap.style.left=left/100+'em';cap.style.width=width/100+'em';
+     }else if(left||width!==100){
+       cap.style.left=left+'%';
+       cap.style.width=width+'%';
+     }
      el.append(cap);caps.push(cap);observer.observe(cap);
      const target=el.closest('.navbar a,.explore-card')||el;
      let growth;
@@ -124,14 +130,59 @@
      target.addEventListener('pointercancel',()=>grow(0),options);
      grow(random(.42,.68));
    }
-   document.querySelectorAll('.navbar .nav-label,.hero-lockup > .hero-symbol-box,.hero-lockup,.category-grid a,.video-frame,.watch-button').forEach(el=>{
+   document.querySelectorAll('.navbar .nav-label,.category-grid a,.video-frame,.watch-button').forEach(el=>{
      if(!el.closest('dialog,[popover],.hero-shine'))decorate(el);
    });
+   // Exposed top strokes in the bundled GellixHero font (2048 units/em).
+   // Keep the original text nodes and kerning, including the animated shine.
+   const ledges={
+     T:[[45,1190]],H:[[95,433],[995,1335]],E:[[97,995]],
+     A:[[545,885]],X:[[54,455],[960,1348]],U:[[96,436],[902,1240]],
+     L:[[96,438]],É:[[98,414],[720,990]],I:[[94,438]],
+     W:[[25,378],[902,1180],[1703,2050]],R:[[96,820]],D:[[96,785]],S:[[306,868]]
+   };
+   const title=document.querySelector('.hero-lockup h1');
+   const letters=[];
+   for(const node of [...title.childNodes]){
+     if(node.nodeType!==Node.TEXT_NODE)continue;
+     [...node.data.toUpperCase()].forEach((char,i)=>{
+       if(!ledges[char])return;
+       const range=document.createRange();
+       range.setStart(node,i);range.setEnd(node,i+1);
+       const holder=document.createElement('span');
+       holder.className='snow-letter';holder.setAttribute('aria-hidden','true');
+       title.append(holder);
+       letters.push({range,holder,char});
+       for(const [a,b] of ledges[char])decorate(holder,a/20.48,(b-a)/20.48);
+     });
+   }
+   // Measure on layout changes only. Never read layout in the snowfall loop.
+   function alignLetters(){
+     const box=title.getBoundingClientRect();
+     if(!box.width||controller.signal.aborted)return;
+     const style=getComputedStyle(title);
+     const scale=box.width/parseFloat(style.width);
+     const em=parseFloat(style.fontSize);
+     const pen=document.createElement('canvas').getContext('2d');
+     pen.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+     const metrics=pen.measureText('H');
+     const offset=(metrics.fontBoundingBoxAscent??em*1.05)-metrics.actualBoundingBoxAscent;
+     const positions=letters.map(({range})=>range.getBoundingClientRect());
+     letters.forEach(({holder},i)=>{
+       const r=positions[i];
+       holder.style.cssText='left:'+((r.left-box.left)/scale)+'px;top:'+((r.top-box.top)/scale+offset)+'px;width:'+(r.width/scale)+'px;height:.69em';
+     });
+   }
+   const titleObserver=new ResizeObserver(alignLetters);
+   titleObserver.observe(title);
+   document.fonts.ready.then(alignLetters);
+   const symbol=document.querySelector('.hero-lockup > .hero-symbol-box');
+   decorate(symbol,43.3,7);decorate(symbol,50.5,7);
    resize();resume();
    window.addEventListener('resize',resize,options);
    document.addEventListener('visibilitychange',resume,options);
    return ()=>{
-     controller.abort();observer.disconnect();cancelAnimationFrame(frame);
+     controller.abort();titleObserver.disconnect();letters.forEach(l=>l.holder.remove());observer.disconnect();cancelAnimationFrame(frame);
      layer.remove();caps.forEach(c=>c.remove());
    };
  }

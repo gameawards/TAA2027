@@ -20,7 +20,7 @@
 .category-title[data-gleam]::after{content:attr(data-gleam);position:absolute;inset:0;padding:inherit;color:white;text-shadow:0 0 .105em #fffefaed;mask-image:linear-gradient(125deg,transparent 41%,#000 48.5%,#000 51.5%,transparent 59%);mask-size:300% 100%;mask-repeat:no-repeat;animation:category-sweep 5.9s linear infinite;pointer-events:none}
 .about-page .category-stage p{margin:.75rem auto 0;font:800 clamp(1rem,1.45vw,1.7rem)/1.2 Gellix,Arial,sans-serif;color:#fff;text-transform:uppercase}
 .candidate-list,.category-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.65vw;max-width:1620px;margin:clamp(2.5rem,6vh,5rem) auto 0;padding:0;list-style:none}
-.candidate-list{width:94%;max-width:1510px;gap:2.1vw}
+.candidate-list{width:98%;max-width:1580px;gap:2.1vw}
 .candidate-list li{min-width:0;container-type:inline-size}
 .candidate-list .video-frame::before{background:var(--glitter);inset:4% -4.75%}
 .candidate-list .video-frame{background:transparent;--waist:polygon(100.000% 0.000%,98.612% 4.167%,97.525% 8.333%,96.643% 12.500%,95.914% 16.667%,95.310% 20.833%,94.810% 25.000%,94.404% 29.167%,94.080% 33.333%,93.835% 37.500%,93.662% 41.667%,93.558% 45.833%,93.525% 50.000%,93.558% 54.167%,93.662% 58.333%,93.835% 62.500%,94.080% 66.667%,94.404% 70.833%,94.810% 75.000%,95.310% 79.167%,95.914% 83.333%,96.643% 87.500%,97.525% 91.667%,98.612% 95.833%,100.000% 100.000%,0.000% 100.000%,1.388% 95.833%,2.474% 91.667%,3.357% 87.500%,4.086% 83.333%,4.690% 79.167%,5.191% 75.000%,5.596% 70.833%,5.920% 66.667%,6.165% 62.500%,6.338% 58.333%,6.442% 54.167%,6.475% 50.000%,6.442% 45.833%,6.338% 41.667%,6.165% 37.500%,5.920% 33.333%,5.596% 29.167%,5.191% 25.000%,4.690% 20.833%,4.086% 16.667%,3.357% 12.500%,2.474% 8.333%,1.388% 4.167%,0.000% 0.000%)}
