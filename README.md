@@ -4,15 +4,17 @@
 
 O GitHub Pages publica a pasta `docs` da branch `main`. Para visualizar localmente, execute `python3 -m http.server 8080 --directory docs` e abra http://localhost:8080/.
 
-## Votação de teste
+## Editor e votação de 2027
 
-A edição oficial permanece fechada. Há cinco opções fictícias em cada uma das 16 categorias. Cada conta pode alterar ou retirar seu voto. O painel permite exportar a contagem por opção em CSV. Os números das categorias e dos avatares são persistentes. Mantenha a ordem dos registros em categorias.js e perfil.js ao atualizar a arte ou os nomes.
+Entre com a conta mestra pelo Discord e abra **Perfil → Editar nomeados**. Selecione uma categoria, solte as imagens nos cartões, ajuste o recorte, os nomes e a tipografia. Salve cada categoria e confira a prévia. Os votos de teste e a apuração anterior ficam separados da votação oficial.
 
-Enquanto o provedor Discord estiver desativado ou indisponível, o site oferece acesso ao teste anterior. Nenhum perfil ou voto anterior foi importado.
+Para lançar, confira as vagas em **Publicação**, abra a proteção, clique em **Publicar e abrir votação** e confirme. Vagas sem jogo continuam bloqueadas. O público vê a última versão publicada, mesmo que você faça novas alterações no editor. Republicar preserva votos oficiais. Evite substituir um jogo por outro editando seu nome, pois o voto acompanha o identificador do cartão. Para trocar um indicado, limpe a posição e crie outro cartão. O banco bloqueia a remoção de um jogo com votos oficiais.
+
+Use **Apuração** no editor para consultar os resultados oficiais. **Publicação → Encerrar votação** mantém os jogos visíveis e bloqueia novos votos.
 
 ## Ativação do Discord e Supabase
 
-1. O banco do Axuléia já está configurado. Apenas para uma instalação nova, execute `supabase/01-setup.sql` uma vez no SQL Editor. Confira se as tabelas têm RLS habilitado. Não permita autenticação anônima. Habilite apenas o provedor Discord para a votação.
+1. O banco do Axuléia já está configurado. Apenas para uma instalação nova, execute os scripts 01 a 04 da pasta `supabase` uma vez, em ordem, no SQL Editor. Confira se as tabelas têm RLS habilitado. Não permita autenticação anônima. Habilite apenas o provedor Discord para a votação.
 2. Em Authentication → URL Configuration, defina a URL do site e o redirecionamento permitido como `https://gameawards.github.io/TAA2027/`. Evite curingas. No painel do provedor Discord, copie a URL de callback.
 3. No [Discord Developer Portal](https://discord.com/developers/applications), crie uma aplicação. Em OAuth2 → Redirects, adicione `https://ttukitkvrlruqldokftk.supabase.co/auth/v1/callback` e salve. Copie o Client ID e o Client Secret diretamente para o provedor Discord no Supabase, ative e salve. Não é necessário instalar um bot. O login não restringe os votos aos membros de um servidor.
 4. Em `docs/config.js`, já estão configuradas somente a URL do projeto e a chave **publicável** do Supabase. Nunca coloque senhas, chaves secretas ou service_role no repositório.
@@ -22,5 +24,4 @@ Enquanto o provedor Discord estiver desativado ou indisponível, o site oferece 
 insert into taa_private.host (account) values ('UUID-DA-CONTA-OFICIAL');
 ```
 
-6. Confira o [teste](https://gameawards.github.io/TAA2027/?modo=teste) e a [apuração](https://gameawards.github.io/TAA2027/?modo=apuracao) em dois perfis distintos. Verifique a recusa de leitura dos resultados por uma conta comum e a substituição do voto por categoria. A autorização é feita no banco. Restrinja o acesso administrativo ao projeto.
-7. Antes da votação oficial, crie uma eleição separada, com abertura e encerramento impostos pelo servidor. Os dados deste ambiente servem apenas para simulação.
+6. Verifique se apenas a conta mestra acessa o editor e a apuração. Restrinja o acesso administrativo ao projeto.

@@ -10,7 +10,7 @@
  const account=document.querySelector('#account'),icon=account.querySelector('i'),chart=document.querySelector('.profile-chart');
  const panel=document.createElement('dialog');
  panel.className='profile-sheet';panel.setAttribute('aria-labelledby','profile-heading');
- panel.innerHTML='<h2 id="profile-heading">Conta Axuléia</h2><p role="status"></p><div class="options" role="group" aria-label="Escolha um avatar" hidden></div><a class="watch-button login" target="_top">Entrar com Discord</a><button class="watch-button save" hidden>Salvar</button><div class="profile-links" hidden><a class="draft-link" hidden href="./?modo=previa#categorias">Prévia e votação</a><a class="past-results" hidden href="./?modo=apuracao">Apuração anterior</a><a target="_top" class="logout" href="./">Sair da conta</a></div>';
+ panel.innerHTML='<h2 id="profile-heading">Conta Axuléia</h2><p role="status"></p><div class="options" role="group" aria-label="Escolha um avatar" hidden></div><a class="watch-button login" target="_top">Entrar com Discord</a><button class="watch-button save" hidden>Salvar</button><div class="profile-links" hidden><a class="edit-link" hidden href="./?modo=previa&amp;editor=1#categorias">Editar nomeados</a><a class="draft-link" hidden href="./?modo=previa#categorias">Prévia e votação</a><a class="past-results" hidden href="./?modo=apuracao">Apuração anterior</a><a target="_top" class="logout" href="./">Sair da conta</a></div>';
  document.body.append(panel);
  const get=s=>panel.querySelector(s);
  const msg=get('p'),grid=get('.options'),save=get('.save'),login=get('.login');
@@ -49,7 +49,7 @@
    account.setAttribute('aria-label',connected?'Minha conta Axuléia':'Entrar na conta Axuléia');
    account.title=account.getAttribute('aria-label');
    chart.hidden=!profile?.host;
-   get(".draft-link").hidden=get('.past-results').hidden=!profile?.host;
+   get(".edit-link").hidden=get(".draft-link").hidden=get('.past-results').hidden=!profile?.host;
    if(conta.mode==='previa'){
      chart.classList.add('active-preview');
      chart.href='./'+(location.hash||'#categorias');

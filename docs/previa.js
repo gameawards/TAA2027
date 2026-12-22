@@ -1,45 +1,78 @@
 (async()=>{
- if(conta.mode!=='previa')return;
+ if(conta.mode==='apuracao')return;
+ const test=conta.mode==='previa';
+ const manage=(op,payload={})=>conta.request('editor',{op,payload});
+ async function live(ids=null){
+   const {url,publishableKey}=window.taaConfig;
+   const r=await fetch(url+'/rest/v1/rpc/taa_public_2027',{method:'POST',cache:'no-store',
+    headers:{apikey:publishableKey,'Content-Type':'application/json'},body:JSON.stringify({ids}),signal:AbortSignal.timeout(20000)});
+   if(!r.ok)throw Error('request');
+   return r.json();
+ }
+ const covers=new Map();
+ async function images(items){
+   const ids=[...new Set(items.filter(Boolean).map(g=>g.art).filter(id=>id&&!covers.has(id)))];
+   if(ids.length){
+     const files=await (test?manage('covers',{ids}):live(ids));
+     for(const [id,src] of Object.entries(files))covers.set(id,src);
+     if(ids.some(id=>!covers.has(id)))throw Error('image');
+   }
+   return covers;
+ }
  const node=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt)el.textContent=txt;if(cls)el.className=cls;return el};
  const status=node('div','','preview-status');
- status.role='status';
- document.body.append(status);
+ status.role='status';document.body.append(status);
  let timeout;
  function notify(message){
-   status.textContent=message;
-   clearTimeout(timeout);
-   timeout=setTimeout(()=>status.textContent='',3600);
+   status.textContent=message;clearTimeout(timeout);
+   timeout=setTimeout(()=>status.textContent='',4800);
  }
  const count=document.querySelector('.vote-count');
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
- let data;
- try{data=await conta.request('previa')}
+ let data, votes=[], guest=false, generation=0;
+ try{data=await (test?manage('draft'):live())}
  catch(err){
-   status.textContent=['401','403'].includes(err.message)?'Acesso exclusivo da conta mestra.':'Falha ao carregar a prévia. Recarregue a página.';
+   if(test)status.textContent=['401','403'].includes(err.message)?'Entre com a conta mestra para acessar a prévia.':'Falha ao carregar a prévia. Recarregue a página.';
+   else count.textContent='Não foi possível consultar a votação. Atualize a página.';
    return;
  }
- // Keep withdrawn game names out of the public site source.
- const withdrawn=new Set(['1a022bcca1e463734d1e64beefea7de7ac90e3ac8971b897c7ce21ac3b0c728b']);
- const games=new Map();
- await Promise.all(data.games.map(async game=>{
-   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(game.id));
-   const key=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-   if(!withdrawn.has(key))games.set(game.id,game);
- }));
- const slots=data.slots.filter(slot=>games.has(slot.game));
+ if(!test){
+   let checking=false;
+   async function refresh(){
+     if(document.hidden||checking)return;
+     checking=true;
+     try{
+       const state=await live();
+       if(state.published!==data.published||state.opened!==data.opened)location.reload();
+     }catch{}finally{checking=false}
+   }
+   document.addEventListener('visibilitychange',refresh);
+   setInterval(refresh,60000);
+   if(data.published==null)return;
+   const home=document.querySelector('.explore-card[popovertarget="aviso-votar"]');
+   home.removeAttribute('popovertarget');
+   home.querySelector('.explore-kicker').textContent=data.opened?'Votação aberta':'Votação encerrada';
+   home.querySelector('.nav-label').textContent=data.opened?'Vote':'Ver nomeados';
+   home.onclick=()=>{location.hash='categorias'};
+ }
+ async function readVotes(){
+   try{votes=await manage('votes',{test});guest=false}
+   catch(err){if(!test&&err.message==='401')guest=true;else throw err}
+ }
+ try{await readVotes()}catch{status.textContent='Não foi possível consultar seus votos. Recarregue a página.';return}
  const byAward=awards2027.map(()=>new Map());
- for(const slot of slots)byAward[slot.category].set(slot.position,games.get(slot.game));
- let votes=data.votes;
- [...directory.children].forEach((link,i)=>{
-   const badge=document.createElement('small');
-   badge.className='draft-total';
-   badge.textContent=byAward[i].size+'/5';
-   link.append(badge);
- });
+ function assign(){
+   byAward.forEach((m,i)=>{
+     m.clear();
+     (data.doc[i]||[]).forEach((g,j)=>{if(g)m.set(j+1,g)});
+   });
+ }
+ assign();
+ [...directory.children].forEach(link=>link.append(node('small','','draft-total')));
  const list=stage.querySelector('.candidate-list');
  // Use the same size for every title and reserve space for the studio.
  function fitTitles(){
-   const titles=[...list.querySelectorAll('.nominee-cover:not(.pending) + .nominee-credit strong')];
+   const titles=[...list.querySelectorAll('.nominee-cover:not(.pending) + .nominee-credit strong:not([data-manual])')];
    const width=titles[0]?.closest('li').clientWidth;
    if(!width)return;
    let low=50,high=98;
@@ -82,38 +115,46 @@
  cancel.onclick=()=>dialog.close();
 
  function draw(){
+   const stamp=++generation;
    const valid=votes.filter(v=>[...byAward[v.category].values()].some(g=>g.id===v.game));
-   count.textContent='Votos de teste · '+valid.length+'/'+byAward.filter(m=>m.size).length;
+   const total=byAward.filter(m=>m.size).length;
+   count.textContent=(test?'Votos de teste':data.opened?'Votos dados':'Votação encerrada')+' · '+valid.length+'/'+total;
    [...directory.children].forEach((tile,i)=>{
      const voted=valid.some(v=>v.category===i);
      tile.classList.toggle('voted',voted);
      const badge=tile.querySelector('small');
      badge.className=voted?'voted-badge':'draft-total';
-     badge.textContent=voted?'Votado':byAward[i].size+'/5';
+     badge.textContent=voted?'Votado':test?byAward[i].size+'/5':byAward[i].size?'':'Em breve';
    });
    if(lastAward<0)return;
    const current=byAward[lastAward];
    const choice=valid.find(v=>v.category===lastAward)?.game;
-   stage.querySelector('p').textContent=current.size?'Escolha seu voto de teste':'Aguardando nomeados';
+   stage.querySelector('p').textContent=!current.size?'Aguardando nomeados':test?'Escolha seu voto de teste':!data.opened?'Votação encerrada':guest?'Entre com Discord para votar':'Escolha seu voto';
    cards.forEach((card,i)=>{
      const game=current.get(i+1);
      const selected=!!game&&game.id===choice;
      const cover=card.querySelector('.nominee-cover');
      cover.classList.toggle('pending',!game);
-     const img=cover.querySelector('img'),src=game?.cover||'./interrogacao.webp';
-     if(img.getAttribute('src')!==src)img.src=src;
-     card.querySelector('strong').textContent=game?.title||'A ser';
-     card.querySelector('span').textContent=game?.studio||'anunciado';
+     const img=cover.querySelector('img');
+     img.src=covers.get(game?.art)||'./interrogacao.webp';
+     const title=card.querySelector('strong'),studio=card.querySelector('.nominee-credit span');
+     title.textContent=game?.title||'A ser';studio.textContent=game?.studio||'anunciado';
+     title.toggleAttribute('data-manual',!!game?.size);
+     title.style.fontSize=game?.size?game.size+'cqw':'';
+     studio.style.fontSize=game?.dev?game.dev+'cqw':'';
      card.classList.toggle('picked',selected);
      card.classList.toggle('unchosen',!!choice&&!selected);
      const btn=card.querySelector('button');
-     btn.hidden=!game;
+     btn.hidden=!game||(!test&&!data.opened);
      btn.disabled=busy||!game;
      btn.setAttribute('aria-pressed',String(selected));
-     const action=selected?'Retirar voto':choice?'Trocar voto':'Votar';
+     const action=guest?'Entrar para votar':selected?'Retirar voto':choice?'Trocar voto':'Votar';
      btn.setAttribute('aria-label',action+' · '+(game?.title||''));
      btn.textContent=action;
    });
+   images([...current.values()]).then(cache=>{
+     if(stamp===generation)current.forEach((g,pos)=>cards[pos-1].querySelector('.nominee-cover img').src=cache.get(g.art));
+   }).catch(()=>notify('Falha ao carregar as capas. Atualize para tentar novamente.'));
    fitTitles();
  }
  cards.forEach((card,i)=>{
@@ -121,13 +162,15 @@
    card.append(btn);
    btn.onclick=()=>{
      const game=byAward[lastAward]?.get(i+1);
-     if(!game||busy)return;
+     if(!game||busy||(!test&&!data.opened))return;
+     if(guest){document.querySelector('#account').click();return}
      const remove=card.classList.contains('picked');
-     pending={category:lastAward,game:remove?null:game.id};
+     pending={category:lastAward,game:remove?null:game.id,test,version:test?data.revision:data.published};
      question.textContent=remove?'Retirar voto?':card.classList.contains('unchosen')?'Trocar voto?':'Confirmar voto?';
      heading.replaceChildren(directory.children[lastAward].querySelector('div').cloneNode(true));
      heading.classList.toggle('long-category',Array.from(heading.firstChild.children).some(line=>line.textContent.length>9));
      preview.replaceChildren(card.querySelector('.asset-surface').cloneNode(true));
+     if(!game.size)preview.querySelector('strong').style.fontSize=list.style.getPropertyValue('--game-size');
      dialog.showModal();
    };
  });
@@ -136,13 +179,22 @@
    const vote=pending;
    pending=null;busy=true;dialog.close();draw();
    try{
-     votes=await conta.request('previa',vote);
-     notify(vote.game?'Voto de teste salvo.':'Voto retirado.');
+     votes=await manage('vote',vote);
+     notify(vote.game?(test?'Voto de teste salvo.':'Voto registrado.'):'Voto retirado.');
    }catch(err){
-     if(['401','403'].includes(err.message)){location.replace('./#nomeados');return}
+     if(err.message==='401'){document.querySelector('#account').click();return}
+     if(['stale','closed'].includes(err.message)){location.reload();return}
      notify('Falha ao confirmar o voto. Recarregue para conferir.');
    }finally{busy=false;draw()}
  };
  window.addEventListener('hashchange',()=>{dialog.close();draw()});
  draw();
+ if(test){
+   try{
+     const {editor}=await import('./editor.js?v=48');
+     editor({data,manage,images,update:async next=>{
+       data=next;assign();await readVotes();draw();
+     }});
+   }catch(err){console.error(err);notify('Não foi possível abrir o editor. Recarregue a página.')}
+ }
 })();

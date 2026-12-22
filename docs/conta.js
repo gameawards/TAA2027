@@ -58,21 +58,10 @@ const conta=(()=>{
      const [row,host]=await Promise.all([run(db.from('taa_profiles').select('avatar').eq('member',id).maybeSingle()),run(db.rpc('taa_is_host'))]);
      return {avatar:row?.avatar??null,host};
    }
-   if(action==='previa'){
-     if(!await run(db.rpc('taa_is_host')))throw Error('403');
-     const votes=()=>run(db.from('taa_preview_votes').select('category,game').eq('voter',id));
-     if(value){
-       const {category,game}=value;
-       const table=db.from('taa_preview_votes');
-       if(game===null)await run(table.delete().eq('voter',id).eq('category',category));
-       else await run(table.upsert({voter:id,category,game}));
-       return votes();
-     }
-     const [games,slots,ballots]=await Promise.all([
-       run(db.from('taa_draft_games').select('id,title,studio,cover')),
-       run(db.from('taa_draft_slots').select('category,position,game')),votes()
-     ]);
-     return {games,slots,votes:ballots};
+   if(action==='editor'){
+     const {data,error}=await db.rpc('taa_manage_2027',{op:value.op,p:value.payload||{}});
+     if(error)throw Error(error.code==='42501'?'403':error.message);
+     return data;
    }
    if(action==='apuracao')return {totals:await run(db.rpc('taa_trial_results'))};
    throw Error('invalid');
