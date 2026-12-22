@@ -100,7 +100,7 @@ async function crop(source,previous,commit,host){
  draw();d.showModal();
 }
 
-export function editor({data,manage,images,update}){
+export function editor({data,manage,images,readStream,setStream,update}){
  const open=button('Editar nomeados',show,'studio-open');
  document.body.append(open);
  const root=el('dialog',null,'studio-modal studio');
@@ -108,7 +108,7 @@ export function editor({data,manage,images,update}){
  document.body.append(root);
  root.innerHTML=`
  <header><div class="studio-brand"><img src="./axuleia.svg" alt=""><div><small>The Axuléia Awards · 2027</small><h2>Editor de nomeados</h2></div></div>
- <div class="studio-row"><span class="studio-state"></span><button data-results>Apuração</button><button data-release>Publicação</button><button class="studio-x" aria-label="Fechar editor">×</button></div></header>
+ <div class="studio-row"><span class="studio-state"></span><button data-stream>Transmissão</button><button data-results>Apuração</button><button data-release>Publicação</button><button class="studio-x" aria-label="Fechar editor">×</button></div></header>
  <div class="studio-body"><aside><strong>Categorias</strong><nav aria-label="Editar categoria"></nav></aside>
  <main><div class="studio-head"><div><small data-number></small><h3></h3></div><button data-preview>Ver prévia ↗</button></div>
  <p class="studio-guide">Escolha um cartão para editar. Arraste os cartões para trocar a ordem ou solte uma imagem sobre uma posição.</p>
@@ -305,6 +305,59 @@ export function editor({data,manage,images,update}){
    const visit=()=>requestAnimationFrame(()=>document.querySelector('[data-target="hosts"]').click());
    if(location.hash==='#sobre')visit();
    else{window.addEventListener('hashchange',visit,{once:true});location.hash='sobre'}
+ };
+ q('[data-stream]').onclick=async()=>{
+   const d=modal('Transmissão ao vivo','studio-stream');
+   const status=el('p','Consultando o link…');status.role='status';
+   const label=el('label','Link da transmissão');
+   const input=el('input');input.type='url';input.maxLength=2048;
+   input.placeholder='https://www.youtube.com/live/…';input.autocomplete='off';
+   label.append(input);
+   const controls=el('div',null,'studio-row');
+   let current='',loading=true;
+   function address(){
+     try{
+       const url=new URL(input.value.trim());
+       if(url.protocol==='https:'&&url.hostname.includes('.')&&!url.username&&!url.password&&url.href.length<=2048)return url.href;
+     }catch{}
+     status.textContent='Confira o endereço. Use um link público que comece com https://.';
+     input.focus();return null;
+   }
+   const test=button('Testar link ↗',()=>{
+     const url=address();if(url)window.open(url,'_blank','noopener,noreferrer');
+   });
+   const publish=button('Publicar link',()=>{const url=address();if(url)saveLink(url)},'studio-primary');
+   const remove=button('Remover link',()=>saveLink(''));
+   function render(){
+     input.disabled=loading;
+     publish.disabled=test.disabled=loading||!input.value.trim();
+     remove.hidden=!current;remove.disabled=loading;
+     publish.textContent=current?'Atualizar link':'Publicar link';
+   }
+   input.oninput=()=>{render();status.textContent=current?'O link público só muda após a confirmação.':'Nenhum link publicado.'};
+   async function saveLink(url){
+     if(loading||!confirm(url?'Publicar este link no botão ASSISTIR para todos?\n\n'+url:'Remover o link público e voltar a mostrar o aviso em ASSISTIR?'))return;
+     loading=true;render();d.inert=true;d.oncancel=e=>e.preventDefault();
+     status.textContent='Salvando…';
+     try{
+       await conta.request('stream',{new_url:url,previous_url:current});
+       current=input.value=url;setStream(url);
+       status.textContent=url?'Link publicado. ASSISTIR abre a transmissão em outra aba.':'Link removido. ASSISTIR voltou a mostrar o aviso.';
+     }catch(e){
+       status.textContent=e.message==='stale_link'?'O link mudou em outra aba. Feche e reabra Transmissão.':
+         e.message==='invalid_link'?'Endereço inválido. Confira o link da transmissão.':explain(e);
+     }finally{loading=false;render();d.inert=false;d.oncancel=null}
+   }
+   controls.append(test,remove,publish);
+   d.append(el('p','Use o link para o público assistir. Nunca cole a chave de transmissão do OBS.'),label,
+     el('p','A publicação altera apenas o botão ASSISTIR da página inicial. A votação e os nomeados continuam como estão.'),controls,status);
+   render();d.showModal();
+   try{
+     current=input.value=await readStream();
+     loading=false;render();
+     status.textContent=current?'O link acima está público.':'Sem link público. ASSISTIR exibe o aviso de disponibilidade.';
+     input.focus();
+   }catch{status.textContent='Não foi possível consultar o link. Feche e reabra Transmissão.'}
  };
  q('[data-results]').onclick=async()=>{
    const d=modal('Apuração oficial'),list=el('div',null,'studio-report');

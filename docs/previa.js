@@ -9,6 +9,21 @@
    if(!r.ok)throw Error('request');
    return r.json();
  }
+ const watch=document.querySelector('#home-main [popovertarget="live-info"]');
+ function setStream(url){
+   if(!watch)return;
+   if(!url||!url.startsWith('https://')){
+     watch.onclick=null;watch.setAttribute('popovertarget','live-info');
+     watch.removeAttribute('aria-label');return;
+   }
+   watch.removeAttribute('popovertarget');
+   watch.setAttribute('aria-label','Assistir à transmissão em outra aba');
+   watch.onclick=()=>window.open(url,'_blank','noopener,noreferrer');
+ }
+ async function readStream(){
+   const url=(await live()).stream||'';
+   setStream(url);return url;
+ }
  const covers=new Map();
  async function images(items){
    const ids=[...new Set(items.filter(Boolean).map(g=>g.art).filter(id=>id&&!covers.has(id)))];
@@ -36,13 +51,16 @@
    else count.textContent='Não foi possível consultar a votação. Atualize a página.';
    return;
  }
+ if(test)readStream().catch(()=>{});
  if(!test){
+   setStream(data.stream);
    let checking=false;
    async function refresh(){
      if(document.hidden||checking)return;
      checking=true;
      try{
        const state=await live();
+       setStream(state.stream);
        if(state.published!==data.published||state.opened!==data.opened)location.reload();
      }catch{}finally{checking=false}
    }
@@ -223,8 +241,8 @@
  draw();
  if(test){
    try{
-     const {editor}=await import('./editor.js?v=51');
-     editor({data,manage,images,update:async next=>{
+     const {editor}=await import('./editor.js?v=52');
+     editor({data,manage,images,readStream,setStream,update:async next=>{
        data=next;assign();showHosts();await readVotes();draw();
      }});
    }catch(err){console.error(err);notify('Não foi possível abrir o editor. Recarregue a página.')}

@@ -58,6 +58,11 @@ const conta=(()=>{
      const [row,host]=await Promise.all([run(db.from('taa_profiles').select('avatar').eq('member',id).maybeSingle()),run(db.rpc('taa_is_host'))]);
      return {avatar:row?.avatar??null,host};
    }
+   if(action==='stream'){
+     const {error}=await db.rpc('taa_stream_2027',value);
+     if(error)throw Error(error.code==='42501'?'403':error.message);
+     return;
+   }
    if(action==='editor'){
      const {data,error}=await db.rpc('taa_manage_2027',{op:value.op,p:value.payload||{}});
      if(error)throw Error(error.code==='42501'?'403':error.message);
