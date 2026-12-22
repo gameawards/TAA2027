@@ -60,6 +60,31 @@
    catch(err){if(!test&&err.message==='401')guest=true;else throw err}
  }
  try{await readVotes()}catch{status.textContent='Não foi possível consultar seus votos. Recarregue a página.';return}
+ const frames=[...document.querySelectorAll('#hosts .host-frame')].map(svg=>{
+   const frame=node('figure',null,'host-frame');
+   svg.replaceWith(frame);svg.classList.remove('host-frame');
+   const photo=node('img'),name=node('figcaption');
+   photo.alt='';photo.hidden=name.hidden=true;
+   frame.append(svg,photo,name);
+   return {frame,photo,name};
+ });
+ let hostDraw=0;
+ async function showHosts(){
+   const stamp=++hostDraw,hosts=data.doc[16]||[];
+   frames.forEach(({photo,name,frame},i)=>{
+     const host=hosts[i];
+     photo.hidden=true;name.hidden=!host;name.textContent=host?.title||'';
+     frame.style.setProperty('--host-name',(host?.size||8.2)+'cqw');
+   });
+   try{
+     const files=await images(hosts);
+     if(stamp!==hostDraw)return;
+     frames.forEach(({photo},i)=>{
+       if(hosts[i]){photo.src=files.get(hosts[i].art);photo.hidden=false}
+     });
+   }catch{notify('Não foi possível carregar as fotos dos hosts.')}
+ }
+ showHosts();
  const byAward=awards2027.map(()=>new Map());
  function assign(){
    byAward.forEach((m,i)=>{
@@ -191,9 +216,9 @@
  draw();
  if(test){
    try{
-     const {editor}=await import('./editor.js?v=48');
+     const {editor}=await import('./editor.js?v=49');
      editor({data,manage,images,update:async next=>{
-       data=next;assign();await readVotes();draw();
+       data=next;assign();showHosts();await readVotes();draw();
      }});
    }catch(err){console.error(err);notify('Não foi possível abrir o editor. Recarregue a página.')}
  }

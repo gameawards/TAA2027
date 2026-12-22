@@ -31,7 +31,7 @@ function webp(canvas,max){
  }
  throw Error('Imagem muito pesada. Escolha uma versão menor.');
 }
-async function crop(source,previous,commit){
+async function crop(source,previous,commit,host){
  const local=source instanceof File;
  if(local&&(!/^image\/(png|jpe?g|webp|avif)$/i.test(source.type)||source.size>32*1024*1024))
    throw Error('Escolha um arquivo JPG, PNG, WebP ou AVIF de até 32 MB.');
@@ -39,8 +39,8 @@ async function crop(source,previous,commit){
  const img=new Image();
  try{img.src=url;await img.decode()}catch{throw Error('Não foi possível abrir a imagem.')}
  finally{if(local)URL.revokeObjectURL(url)}
- const d=modal('Recortar capa','studio-crop');
- const canvas=el('canvas');canvas.width=1008;canvas.height=900;
+ const d=modal(host?'Recortar foto do host':'Recortar capa','studio-crop');
+ const canvas=el('canvas');canvas.width=1008;canvas.height=host?1008:900;
  const ctx=canvas.getContext('2d');
  const zoom=el('input');zoom.type='range';zoom.min=1;zoom.max=5;zoom.step=.01;
  zoom.setAttribute('aria-label','Zoom');
@@ -55,6 +55,11 @@ async function crop(source,previous,commit){
    ctx.clearRect(0,0,canvas.width,canvas.height);
    ctx.imageSmoothingQuality='high';
    ctx.drawImage(img,x*img.naturalWidth-sw/2,y*img.naturalHeight-sh/2,sw,sh,0,0,canvas.width,canvas.height);
+   if(host){
+     ctx.beginPath();ctx.moveTo(504,0);ctx.lineTo(1008,504);ctx.lineTo(504,1008);ctx.lineTo(0,504);ctx.closePath();
+     ctx.strokeStyle='#ffaf6f';ctx.lineWidth=4;ctx.stroke();
+     ctx.rect(0,0,1008,1008);ctx.fillStyle='#041219cf';ctx.fill('evenodd');
+   }
  }
  canvas.tabIndex=0;canvas.setAttribute('aria-label','Posicione a capa arrastando ou usando as setas');
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
@@ -75,7 +80,10 @@ async function crop(source,previous,commit){
  const row=el('div',null,'studio-row'),error=el('p');
  const apply=button('Aplicar recorte',()=>{
    try{
-     const cover=webp(canvas,1250000);
+     const clean=el('canvas');clean.width=canvas.width;clean.height=canvas.height;
+     const output=clean.getContext('2d');output.imageSmoothingQuality='high';
+     output.drawImage(img,x*img.naturalWidth-sw/2,y*img.naturalHeight-sh/2,sw,sh,0,0,clean.width,clean.height);
+     const cover=webp(clean,1250000);
      let original=source;
      if(local){
        const full=el('canvas'),k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight));
@@ -120,14 +128,14 @@ export function editor({data,manage,images,update}){
  const q=s=>root.querySelector(s);
  const grid=q('.studio-grid'),notice=q('[role=status]'),nav=q('nav');
  let cat=0,pos=0,items=empty(),cache=new Map(),dirty=false,busy=false,drag=-1;
- const controls=[];
+ const controls=[],sections=[...awards2027,{name:'Hosts'}];
  const titles=q('[data-title]'),studio=q('[data-dev]'),file=q('[type=file]');
  function state(){
    return {revision:data.revision,published:data.published,opened:data.opened};
  }
  function say(msg,bad=false){notice.textContent=msg;notice.classList.toggle('studio-error',bad)}
  function explain(e){
-   return ({'401':'Entre novamente com o Discord.','403':'Apenas a conta mestra pode editar.',stale:'Outra aba alterou os dados. Recarregue antes de editar.',
+   return ({'UPDATE requires a WHERE clause':'O banco bloqueou a atualização. As alterações ainda não foram salvas.','401':'Entre novamente com o Discord.','403':'Apenas a conta mestra pode editar.',stale:'Outra aba alterou os dados. Recarregue antes de editar.',
     voted:'Um jogo com votos reais não pode ser retirado.',empty:'Salve pelo menos um nomeado.',
     duplicate:'Há dois jogos com o mesmo nome nesta categoria.',image:'Não foi possível processar a capa.',
     expired:'A confirmação expirou. Abra a proteção novamente.',invalid:'Confira os nomes, as imagens e os tamanhos.',
@@ -144,17 +152,27 @@ export function editor({data,manage,images,update}){
    q('.studio-state').textContent=data.opened?'Votação aberta':data.published==null?'Prévia privada':'Votação encerrada';
    [...nav.children].forEach((b,i)=>{
      b.setAttribute('aria-current',String(i===cat));
-     b.lastChild.textContent=(data.doc[i]||[]).filter(Boolean).length+'/5';
+     b.lastChild.textContent=(data.doc[i]||[]).filter(Boolean).length+(i===16?'/2':'/5');
    });
  }
- awards2027.forEach(({name},i)=>{
+ sections.forEach(({name},i)=>{
    const b=button('',()=>{if(i!==cat&&discard())load(i)});
    b.append(el('span',name),el('small'));nav.append(b);
  });
  async function load(i){
    if(busy)return;
-   cat=i;pos=0;dirty=false;items=structuredClone(data.doc[i]||empty());
-   menu();q('h3').textContent=awards2027[i].name;q('[data-number]').textContent='Categoria '+label(i+1)+' / 16';
+   const host=i===16;
+   cat=i;pos=0;dirty=false;items=structuredClone(data.doc[i]||(host?[null,null]:empty()));
+   root.classList.toggle('editing-hosts',host);
+   titles.parentElement.firstChild.nodeValue=host?'Nome do host':'Nome do jogo';
+   titles.placeholder=host?'Nome do host':'Nome do jogo';
+   studio.parentElement.hidden=host;
+   controls[0].input.parentElement.firstChild.nodeValue=host?'Nome':'Jogo';
+   controls[1].input.parentElement.hidden=host;
+   q('[data-all]').textContent=host?'Aplicar aos 2':'Aplicar aos 5';
+   q('[data-save]').textContent=host?'Salvar hosts':'Salvar categoria';
+   [...grid.children].forEach((b,j)=>b.hidden=j>=items.length);
+   menu();q('h3').textContent=sections[i].name;q('[data-number]').textContent=host?'Sobre · Apresentadores':'Categoria '+label(i+1)+' / 16';
    render();say('Carregando capas…');
    try{const lookup=await images(items);if(i!==cat)return;cache=lookup;paint();if(!dirty)say('Rascunho salvo · Visível só para a conta mestra')}
    catch{if(i===cat)say('Falha ao carregar as capas. Reabra a categoria.',true)}
@@ -165,7 +183,7 @@ export function editor({data,manage,images,update}){
  }
  q('[data-reset]').onclick=()=>{if(discard())load(cat)};
  function move(from,to){
-   if(from<0||to<0||to>4||from===to||busy)return;
+   if(from<0||to<0||to>=items.length||from===to||busy)return;
    [items[from],items[to]]=[items[to],items[from]];pos=to;change();render();
  }
  q('[data-left]').onclick=()=>move(pos,pos-1);q('[data-right]').onclick=()=>move(pos,pos+1);
@@ -196,8 +214,8 @@ export function editor({data,manage,images,update}){
      img.hidden=!src;if(src&&img.getAttribute('src')!==src)img.src=src;
      b.querySelector('b').hidden=!!src;
      b.setAttribute('aria-pressed',String(pos===i));
-     b.setAttribute('aria-label','Posição '+(i+1)+' · '+(g?.title||'Adicionar jogo'));
-     title.textContent=g?.title||'Adicionar jogo';dev.textContent=g?.studio||'';
+     b.setAttribute('aria-label','Posição '+(i+1)+' · '+(g?.title||(cat===16?'Adicionar host':'Adicionar jogo')));
+     title.textContent=g?.title||(cat===16?'Adicionar host':'Adicionar jogo');dev.textContent=g?.studio||'';
      title.style.fontSize=(g?.size||8.2)+'cqw';dev.style.fontSize=(g?.dev||6.2)+'cqw';
    });
    // Match the automatic two-line limit on the ballot.
@@ -217,7 +235,7 @@ export function editor({data,manage,images,update}){
    const g=items[pos];
    titles.value=g?.title||'';studio.value=g?.studio||'';
    q('[data-slot]').textContent='Posição '+label(pos+1);
-   q('[data-left]').disabled=pos===0;q('[data-right]').disabled=pos===4;
+   q('[data-left]').disabled=pos===0;q('[data-right]').disabled=pos===items.length-1;
    q('[data-recrop]').disabled=!(g?.file||g?.art);
    q('[data-remove]').disabled=!g;
    q('[data-save]').disabled=!dirty;
@@ -251,7 +269,7 @@ export function editor({data,manage,images,update}){
      const g=items[pos];
      const source=f||g.file?.original||await manage('original',{id:g.art});
      root.inert=false;
-     await crop(source,f?null:g.crop,patch=>{Object.assign(edit(),patch);change();render()});
+     await crop(source,f?null:g.crop,patch=>{Object.assign(edit(),patch);change();render()},cat===16);
    }catch(e){say(e.message.includes(' ')?e.message:explain(e),true)}
    finally{busy=false;root.inert=false}
  }
@@ -262,8 +280,8 @@ export function editor({data,manage,images,update}){
    if(busy)return false;
    if(!dirty)return true;
    for(const [i,g] of items.entries()){
-     if(g&&(!g.title.trim()||!g.studio.trim()||!(g.art||g.file))){
-       pos=i;render();say('Complete nome, desenvolvedora e imagem da posição '+(i+1)+'.',true);return false;
+     if(g&&(!g.title.trim()||(cat!==16&&!g.studio.trim())||!(g.art||g.file))){
+       pos=i;render();say((cat===16?'Complete nome e foto da posição ':'Complete nome, desenvolvedora e imagem da posição ')+(i+1)+'.',true);return false;
      }
    }
    busy=true;root.inert=true;say('Salvando categoria…');
@@ -271,14 +289,21 @@ export function editor({data,manage,images,update}){
      const next=await manage('save',{...state(),category:cat,items});
      items.forEach((g,i)=>{if(g?.file)cache.set(next.doc[cat][i].art,g.file.cover)});
      data=next;dirty=false;items=structuredClone(data.doc[cat]);render();menu();
-     await update(next);say('Categoria salva na prévia privada.');return true;
+     say(cat===16?'Hosts salvos na prévia privada.':'Categoria salva na prévia privada.');
+     try{await update(next)}catch{say('Salvo. Atualize a página para conferir a prévia.',true)}
+     return true;
    }catch(e){say(explain(e),true);return false}
    finally{busy=false;root.inert=false}
  }
  q('[data-save]').onclick=save;
  q('[data-preview]').onclick=async()=>{
    if(dirty&&!confirm('Salvar as alterações e ver a prévia?'))return;
-   if(await save()){root.close();location.hash=awards2027[cat].route}
+   if(!await save())return;
+   root.close();
+   if(cat!==16){location.hash=sections[cat].route;return}
+   const visit=()=>requestAnimationFrame(()=>document.querySelector('[data-target="hosts"]').click());
+   if(location.hash==='#sobre')visit();
+   else{window.addEventListener('hashchange',visit,{once:true});location.hash='sobre'}
  };
  q('[data-results]').onclick=async()=>{
    const d=modal('Apuração oficial'),list=el('div',null,'studio-report');
@@ -301,7 +326,7 @@ export function editor({data,manage,images,update}){
    const d=modal('Publicação e votação','studio-release');
    const sizes=awards2027.map((_,i)=>(data.doc[i]||[]).filter(Boolean).length);
    const total=sizes.reduce((a,b)=>a+b,0);
-   const summary=total+' de 80 jogos · '+sizes.filter(n=>n===5).length+' de 16 categorias completas';
+   const summary=total+' de 80 jogos · '+sizes.filter(n=>n===5).length+' de 16 categorias completas · '+(data.doc[16]||[]).filter(Boolean).length+'/2 hosts';
    const note=el('p',summary,'studio-summary');
    const message=el('p');message.role='alert';
    const warning=total<80?'As '+(80-total)+' posições vazias continuarão como “A ser anunciado”, sem voto.':'Todas as posições estão preenchidas.';
