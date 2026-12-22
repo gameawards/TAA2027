@@ -447,7 +447,7 @@ footer,.inside{max-width:1260px;margin:auto}
 })();
 </script>
 <script defer src="./neve.js?v=45"></script>
-<link rel="stylesheet" href="./editor.css?v=49">
+<link rel="stylesheet" href="./editor.css?v=50">
 </head>
 <body id="inicio">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -612,12 +612,15 @@ footer,.inside{max-width:1260px;margin:auto}
 </g>
 <g id="host-diamond">
 <use href="#host-wings"/><use href="#host-wings" transform="translate(640 0) scale(-1 1)"/>
-<path fill="white" d="M320 26 534 240 320 454 106 240Z"/>
 </g>
+<path id="host-shape" d="M320 26 534 240 320 454 106 240Z"/>
+<clipPath id="host-clip"><use href="#host-shape"/></clipPath>
 </defs>
-<use href="#host-diamond"/>
+<use href="#host-diamond"/><use class="host-placeholder" href="#host-shape" fill="white"/>
+<image x="106" y="26" width="428" height="428" preserveAspectRatio="xMidYMid slice" clip-path="url(#host-clip)" display="none"/>
 </svg>
-<svg class="host-frame" viewBox="0 0 640 480" aria-hidden="true"><use href="#host-diamond"/></svg>
+<svg class="host-frame" viewBox="0 0 640 480" aria-hidden="true"><use href="#host-diamond"/><use class="host-placeholder" href="#host-shape" fill="white"/>
+<image x="106" y="26" width="428" height="428" preserveAspectRatio="xMidYMid slice" clip-path="url(#host-clip)" display="none"/></svg>
 </section>
 </section>
 <section data-view="faq" hidden>
@@ -1069,4 +1072,4 @@ function updateCountdown(now = new Date()) {
 updateCountdown();
 setInterval(updateCountdown, 60000);
 </script>
-<script src="./config.js"></script><script src="./conta.js?v=48"></script><script src="./janelas.js?v=35"></script><script src="./teste.js?v=26"></script><script src="./previa.js?v=49"></script><script src="./perfil.js?v=48"></script></body></html>
+<script src="./config.js"></script><script src="./conta.js?v=48"></script><script src="./janelas.js?v=35"></script><script src="./teste.js?v=26"></script><script src="./previa.js?v=50"></script><script src="./perfil.js?v=48"></script></body></html>

@@ -63,24 +63,29 @@
  const frames=[...document.querySelectorAll('#hosts .host-frame')].map(svg=>{
    const frame=node('figure',null,'host-frame');
    svg.replaceWith(frame);svg.classList.remove('host-frame');
-   const photo=node('img'),name=node('figcaption');
-   photo.alt='';photo.hidden=name.hidden=true;
-   frame.append(svg,photo,name);
-   return {frame,photo,name};
+   const photo=svg.querySelector('image'),placeholder=svg.querySelector('.host-placeholder'),name=node('figcaption');
+   name.hidden=true;
+   frame.append(svg,name);
+   return {frame,photo,placeholder,name};
  });
  let hostDraw=0;
  async function showHosts(){
    const stamp=++hostDraw,hosts=data.doc[16]||[];
-   frames.forEach(({photo,name,frame},i)=>{
+   frames.forEach(({photo,placeholder,name,frame},i)=>{
      const host=hosts[i];
-     photo.hidden=true;name.hidden=!host;name.textContent=host?.title||'';
+     photo.setAttribute('display','none');
+     placeholder.removeAttribute('display');
+     name.hidden=!host;name.textContent=host?.title||'';
      frame.style.setProperty('--host-name',(host?.size||8.2)+'cqw');
    });
    try{
      const files=await images(hosts);
      if(stamp!==hostDraw)return;
-     frames.forEach(({photo},i)=>{
-       if(hosts[i]){photo.src=files.get(hosts[i].art);photo.hidden=false}
+     frames.forEach(({photo,placeholder},i)=>{
+       if(!hosts[i])return;
+       photo.setAttribute('href',files.get(hosts[i].art));
+       photo.removeAttribute('display');
+       placeholder.setAttribute('display','none');
      });
    }catch{notify('Não foi possível carregar as fotos dos hosts.')}
  }
