@@ -76,6 +76,8 @@
      photo.setAttribute('display','none');
      placeholder.removeAttribute('display');
      name.hidden=!host;name.textContent=host?.title||'';
+     if(host?.studio)name.append(node('span',host.studio));
+     frame.style.setProperty('--host-role',(host?.dev||6.2)+'cqw');
      frame.style.setProperty('--host-name',(host?.size||8.2)+'cqw');
    });
    try{
@@ -221,7 +223,7 @@
  draw();
  if(test){
    try{
-     const {editor}=await import('./editor.js?v=49');
+     const {editor}=await import('./editor.js?v=51');
      editor({data,manage,images,update:async next=>{
        data=next;assign();showHosts();await readVotes();draw();
      }});

@@ -39,7 +39,7 @@ async function crop(source,previous,commit,host){
  const img=new Image();
  try{img.src=url;await img.decode()}catch{throw Error('Não foi possível abrir a imagem.')}
  finally{if(local)URL.revokeObjectURL(url)}
- const d=modal(host?'Recortar foto do host':'Recortar capa','studio-crop');
+ const d=modal(host?'Recortar foto da equipe':'Recortar capa','studio-crop');
  const canvas=el('canvas');canvas.width=1008;canvas.height=host?1008:900;
  const ctx=canvas.getContext('2d');
  const zoom=el('input');zoom.type='range';zoom.min=1;zoom.max=5;zoom.step=.01;
@@ -128,7 +128,7 @@ export function editor({data,manage,images,update}){
  const q=s=>root.querySelector(s);
  const grid=q('.studio-grid'),notice=q('[role=status]'),nav=q('nav');
  let cat=0,pos=0,items=empty(),cache=new Map(),dirty=false,busy=false,drag=-1;
- const controls=[],sections=[...awards2027,{name:'Hosts'}];
+ const controls=[],sections=[...awards2027,{name:'Produção'}];
  const titles=q('[data-title]'),studio=q('[data-dev]'),file=q('[type=file]');
  function state(){
    return {revision:data.revision,published:data.published,opened:data.opened};
@@ -164,15 +164,16 @@ export function editor({data,manage,images,update}){
    const host=i===16;
    cat=i;pos=0;dirty=false;items=structuredClone(data.doc[i]||(host?[null,null]:empty()));
    root.classList.toggle('editing-hosts',host);
-   titles.parentElement.firstChild.nodeValue=host?'Nome do host':'Nome do jogo';
-   titles.placeholder=host?'Nome do host':'Nome do jogo';
-   studio.parentElement.hidden=host;
+   titles.parentElement.firstChild.nodeValue=host?'Nome':'Nome do jogo';
+   titles.placeholder=host?'Nome':'Nome do jogo';
+   studio.parentElement.firstChild.nodeValue=host?'Função':'Desenvolvedora';
+   studio.placeholder=host?'Ex.: Compositor oficial':'Estúdio';
    controls[0].input.parentElement.firstChild.nodeValue=host?'Nome':'Jogo';
-   controls[1].input.parentElement.hidden=host;
+   controls[1].input.parentElement.firstChild.nodeValue=host?'Função':'Estúdio';
    q('[data-all]').textContent=host?'Aplicar aos 2':'Aplicar aos 5';
-   q('[data-save]').textContent=host?'Salvar hosts':'Salvar categoria';
+   q('[data-save]').textContent=host?'Salvar produção':'Salvar categoria';
    [...grid.children].forEach((b,j)=>b.hidden=j>=items.length);
-   menu();q('h3').textContent=sections[i].name;q('[data-number]').textContent=host?'Sobre · Apresentadores':'Categoria '+label(i+1)+' / 16';
+   menu();q('h3').textContent=sections[i].name;q('[data-number]').textContent=host?'Sobre · Equipe':'Categoria '+label(i+1)+' / 16';
    render();say('Carregando capas…');
    try{const lookup=await images(items);if(i!==cat)return;cache=lookup;paint();if(!dirty)say('Rascunho salvo · Visível só para a conta mestra')}
    catch{if(i===cat)say('Falha ao carregar as capas. Reabra a categoria.',true)}
@@ -214,8 +215,8 @@ export function editor({data,manage,images,update}){
      img.hidden=!src;if(src&&img.getAttribute('src')!==src)img.src=src;
      b.querySelector('b').hidden=!!src;
      b.setAttribute('aria-pressed',String(pos===i));
-     b.setAttribute('aria-label','Posição '+(i+1)+' · '+(g?.title||(cat===16?'Adicionar host':'Adicionar jogo')));
-     title.textContent=g?.title||(cat===16?'Adicionar host':'Adicionar jogo');dev.textContent=g?.studio||'';
+     b.setAttribute('aria-label','Posição '+(i+1)+' · '+(g?.title||(cat===16?'Adicionar pessoa':'Adicionar jogo')));
+     title.textContent=g?.title||(cat===16?'Adicionar pessoa':'Adicionar jogo');dev.textContent=g?.studio||'';
      title.style.fontSize=(g?.size||8.2)+'cqw';dev.style.fontSize=(g?.dev||6.2)+'cqw';
    });
    // Match the automatic two-line limit on the ballot.
@@ -289,7 +290,7 @@ export function editor({data,manage,images,update}){
      const next=await manage('save',{...state(),category:cat,items});
      items.forEach((g,i)=>{if(g?.file)cache.set(next.doc[cat][i].art,g.file.cover)});
      data=next;dirty=false;items=structuredClone(data.doc[cat]);render();menu();
-     say(cat===16?'Hosts salvos na prévia privada.':'Categoria salva na prévia privada.');
+     say(cat===16?'Produção salva na prévia privada.':'Categoria salva na prévia privada.');
      try{await update(next)}catch{say('Salvo. Atualize a página para conferir a prévia.',true)}
      return true;
    }catch(e){say(explain(e),true);return false}
@@ -326,7 +327,7 @@ export function editor({data,manage,images,update}){
    const d=modal('Publicação e votação','studio-release');
    const sizes=awards2027.map((_,i)=>(data.doc[i]||[]).filter(Boolean).length);
    const total=sizes.reduce((a,b)=>a+b,0);
-   const summary=total+' de 80 jogos · '+sizes.filter(n=>n===5).length+' de 16 categorias completas · '+(data.doc[16]||[]).filter(Boolean).length+'/2 hosts';
+   const summary=total+' de 80 jogos · '+sizes.filter(n=>n===5).length+' de 16 categorias completas · '+(data.doc[16]||[]).filter(Boolean).length+'/2 na produção';
    const note=el('p',summary,'studio-summary');
    const message=el('p');message.role='alert';
    const warning=total<80?'As '+(80-total)+' posições vazias continuarão como “A ser anunciado”, sem voto.':'Todas as posições estão preenchidas.';

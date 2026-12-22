@@ -308,8 +308,11 @@ footer,.inside{max-width:1260px;margin:auto}
 @media(max-width:48rem){.downloads{grid-template-columns:1fr;gap:3rem}}
 #hosts{
   background:linear-gradient(12deg,#176373 0%,#124b59 18%,#10343d 36%,#0c2025 55%,#0a1011 72%);
-  display:flex;align-items:center;justify-content:center;gap:15%;
-  min-height:clamp(34rem,46vw,66rem);padding:7vw 10%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2rem,3.6vw,4rem);
+  min-height:clamp(34rem,46vw,66rem);padding:4vw 10%;
+}
+#hosts h2{color:white;text-transform:uppercase;transform:none;font:800 clamp(2rem,4vw,4.1rem)/1.1 Gellix,Arial,sans-serif;letter-spacing:.01em}
+.production-team{width:100%;display:flex;align-items:flex-start;justify-content:center;gap:15%;
 }
 #hosts::before,#hosts::after{
   content:"";position:absolute;z-index:-1;pointer-events:none;
@@ -320,7 +323,8 @@ footer,.inside{max-width:1260px;margin:auto}
 #hosts::before{left:0;top:0;transform:translate(-40%,-54%) rotate(180deg)}
 .host-frame{display:block;width:35%;flex:none;color:var(--nav-accent);margin-bottom:clamp(5rem,8vw,10rem)}
 @media(max-width:42rem){
-  #hosts{flex-direction:column;gap:2.25rem;padding:5rem 5%}
+  #hosts{padding:3rem 5%}
+  .production-team{flex-direction:column;align-items:center;gap:2.25rem}
   .host-frame{width:min(63%,17rem);margin-bottom:4rem}
   #hosts::before,#hosts::after{width:73%}
 }
@@ -447,7 +451,7 @@ footer,.inside{max-width:1260px;margin:auto}
 })();
 </script>
 <script defer src="./neve.js?v=45"></script>
-<link rel="stylesheet" href="./editor.css?v=50">
+<link rel="stylesheet" href="./editor.css?v=51">
 </head>
 <body id="inicio">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -579,7 +583,7 @@ footer,.inside{max-width:1260px;margin:auto}
 <button data-target="visao-geral" aria-current="location">Visão geral</button>
 <button data-target="o-que-e">O que é?</button>
 <button data-target="midia">Mídia</button>
-<button data-target="hosts">Hosts</button>
+<button data-target="hosts">Produção</button>
 </nav>
 <section class="about-block" id="o-que-e"><div class="channel-inner">
 <h2 tabindex="-1">O que é?</h2>
@@ -603,7 +607,9 @@ footer,.inside{max-width:1260px;margin:auto}
 <div class="asset-info"><h3>Troféu 3D</h3><small>Em breve</small>
 <button class="watch-button" disabled>Download</button></div></div></article>
 </div></div></section>
-<section class="about-block watch" id="hosts" aria-label="Hosts" tabindex="-1">
+<section class="about-block watch" id="hosts" aria-labelledby="production-title" tabindex="-1">
+<h2 id="production-title" tabindex="-1">Produção</h2>
+<div class="production-team">
 <svg class="host-frame" viewBox="0 0 640 480" aria-hidden="true">
 <defs>
 <g id="host-wings" fill="currentColor">
@@ -621,6 +627,7 @@ footer,.inside{max-width:1260px;margin:auto}
 </svg>
 <svg class="host-frame" viewBox="0 0 640 480" aria-hidden="true"><use href="#host-diamond"/><use class="host-placeholder" href="#host-shape" fill="white"/>
 <image x="106" y="26" width="428" height="428" preserveAspectRatio="xMidYMid slice" clip-path="url(#host-clip)" display="none"/></svg>
+</div>
 </section>
 </section>
 <section data-view="faq" hidden>
@@ -1072,4 +1079,4 @@ function updateCountdown(now = new Date()) {
 updateCountdown();
 setInterval(updateCountdown, 60000);
 </script>
-<script src="./config.js"></script><script src="./conta.js?v=48"></script><script src="./janelas.js?v=35"></script><script src="./teste.js?v=26"></script><script src="./previa.js?v=50"></script><script src="./perfil.js?v=48"></script></body></html>
+<script src="./config.js"></script><script src="./conta.js?v=48"></script><script src="./janelas.js?v=35"></script><script src="./teste.js?v=26"></script><script src="./previa.js?v=51"></script><script src="./perfil.js?v=48"></script></body></html>

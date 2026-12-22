@@ -8,7 +8,7 @@ O GitHub Pages publica a pasta `docs` da branch `main`. Para visualizar localmen
 
 Entre com a conta mestra pelo Discord e abra **Perfil → Editar nomeados**. Selecione uma categoria, solte as imagens nos cartões, ajuste o recorte, os nomes e a tipografia. Salve cada categoria e confira a prévia. Os votos de teste e a apuração anterior ficam separados da votação oficial.
 
-Em **Hosts**, abaixo de **Pior Jogo do Ano**, edite as duas fotos e os nomes. Confira o recorte em losango em **Ver prévia**. A publicação inclui os hosts na página Sobre, sem criar uma categoria de votação.
+Em **Produção**, abaixo de **Pior Jogo do Ano**, edite as fotos, os nomes e as funções. Confira o recorte em losango em **Ver prévia**. A publicação inclui os hosts na página Sobre, sem criar uma categoria de votação.
 
 Para lançar, confira as vagas em **Publicação**, abra a proteção, clique em **Publicar e abrir votação** e confirme. Vagas sem jogo continuam bloqueadas. O público vê a última versão publicada, mesmo que você faça novas alterações no editor. Republicar preserva votos oficiais. Evite substituir um jogo por outro editando seu nome, pois o voto acompanha o identificador do cartão. Para trocar um indicado, limpe a posição e crie outro cartão. O banco bloqueia a remoção de um jogo com votos oficiais.
 
@@ -16,7 +16,7 @@ Use **Apuração** no editor para consultar os resultados oficiais. **Publicaç�
 
 ## Ativação do Discord e Supabase
 
-1. O banco do Axuléia já está configurado. Apenas para uma instalação nova, execute os scripts 01 a 05 da pasta `supabase` uma vez, em ordem, no SQL Editor. Confira se as tabelas têm RLS habilitado. Não permita autenticação anônima. Habilite apenas o provedor Discord para a votação.
+1. O banco do Axuléia já está configurado. Apenas para uma instalação nova, execute os scripts 01 a 06 da pasta `supabase` uma vez, em ordem, no SQL Editor. Confira se as tabelas têm RLS habilitado. Não permita autenticação anônima. Habilite apenas o provedor Discord para a votação.
 2. Em Authentication → URL Configuration, defina a URL do site e o redirecionamento permitido como `https://gameawards.github.io/TAA2027/`. Evite curingas. No painel do provedor Discord, copie a URL de callback.
 3. No [Discord Developer Portal](https://discord.com/developers/applications), crie uma aplicação. Em OAuth2 → Redirects, adicione `https://ttukitkvrlruqldokftk.supabase.co/auth/v1/callback` e salve. Copie o Client ID e o Client Secret diretamente para o provedor Discord no Supabase, ative e salve. Não é necessário instalar um bot. O login não restringe os votos aos membros de um servidor.
 4. Em `docs/config.js`, já estão configuradas somente a URL do projeto e a chave **publicável** do Supabase. Nunca coloque senhas, chaves secretas ou service_role no repositório.
