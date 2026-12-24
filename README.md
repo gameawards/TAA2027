@@ -6,7 +6,9 @@ O GitHub Pages publica a pasta `docs` da branch `main`. Para visualizar localmen
 
 ## Indicações
 
-A aba [Indicações](https://gameawards.github.io/TAA2027/#indicacoes) aceita até cinco jogos por categoria por conta Discord. A data de inclusão e a lembrança opcional ficam no quadro pessoal da conta. Cada alteração é salva no Supabase. Em **Indicações → Apuração**, a conta mestra consulta apenas totais por jogo e categoria. Maiúsculas e espaços extras são normalizados. Grafias diferentes precisam de conferência. As indicações ficam abertas independentemente da votação.
+A aba [Indicações](https://gameawards.github.io/TAA2027/#indicacoes) aceita até cinco jogos por categoria por conta Discord. A data de inclusão e a lembrança opcional ficam no quadro pessoal da conta. Cada alteração é salva no Supabase. Em **Indicações → Apuração**, a conta mestra consulta totais por jogo, encerra ou reabre as indicações e exporta o CSV integral. Ao combinar variantes de títulos, conte uma vez cada código por categoria e jogo dentro de um mesmo arquivo. Os códigos podem mudar entre exportações. A votação e as reviews são independentes.
+
+Em **Reviews**, visitantes leem opiniões públicas. O autor autenticado pode excluir ou editar sua review. A conta mestra também pode remover reviews. As lembranças privadas não são copiadas para a publicação.
 
 ## Editor e votação de 2027
 
@@ -22,7 +24,7 @@ Use **Apuração** no editor para consultar os resultados oficiais. **Publicaç�
 
 ## Ativação do Discord e Supabase
 
-1. O banco do Axuléia já está configurado. Apenas para uma instalação nova, execute os scripts 01 a 08 da pasta `supabase` uma vez, em ordem, no SQL Editor. Confira se as tabelas têm RLS habilitado. Não permita autenticação anônima. Habilite apenas o provedor Discord para a votação.
+1. O banco do Axuléia já está configurado. Apenas para uma instalação nova, execute os scripts 01 a 09 da pasta `supabase` uma vez, em ordem, no SQL Editor. Confira se as tabelas têm RLS habilitado. Não permita autenticação anônima. Habilite apenas o provedor Discord para a votação.
 2. Em Authentication → URL Configuration, defina a URL do site e o redirecionamento permitido como `https://gameawards.github.io/TAA2027/`. Evite curingas. No painel do provedor Discord, copie a URL de callback.
 3. No [Discord Developer Portal](https://discord.com/developers/applications), crie uma aplicação. Em OAuth2 → Redirects, adicione `https://ttukitkvrlruqldokftk.supabase.co/auth/v1/callback` e salve. Copie o Client ID e o Client Secret diretamente para o provedor Discord no Supabase, ative e salve. Não é necessário instalar um bot. O login não restringe os votos aos membros de um servidor.
 4. Em `docs/config.js`, já estão configuradas somente a URL do projeto e a chave **publicável** do Supabase. Nunca coloque senhas, chaves secretas ou service_role no repositório.

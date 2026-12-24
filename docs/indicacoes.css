@@ -22,13 +22,13 @@
 .journal-page .journal p{font:500 1.13rem/1.45 Gellix,Arial,sans-serif;margin:12px auto 0;max-width:58ch;text-wrap:balance}
 .journal-page .journal .journal-dates{font-size:.96rem;color:#acc7cd;max-width:none;margin-top:2.2rem}
 .journal-bar,.journal-tabs,.journal-actions,.journal-foot{display:flex;align-items:center}
-.journal-bar{justify-content:space-between;gap:12px;flex-wrap:wrap;margin:clamp(1.6rem,4vh,3rem) 0 1.3rem;border-bottom:1px solid #94cad545;padding-bottom:12px}
+.journal-bar{justify-content:space-between;gap:12px;flex-wrap:wrap;margin:clamp(1.6rem,4vh,3rem) 0 1.3rem;padding-bottom:0}
 .journal-tabs,.journal-actions{gap:clamp(12px,2vw,28px);flex-wrap:wrap}
 .journal button,.journal-dialog button:not(.panel-close){border:0;background:none;color:white;cursor:pointer;font:700 1rem/1.22 Gellix,Arial,sans-serif;transition:background-color .24s,color .24s,transform .28s,border-color .28s,box-shadow .28s}
 .journal button:focus-visible,.journal-dialog :focus-visible{outline:2px solid #ffd597;outline-offset:3px}
 .journal-tabs button{padding:12px 0;text-transform:uppercase;position:relative}
-.journal-tabs button[aria-pressed=true],.journal-tabs button:hover{color:var(--nav-accent)}
-.journal-tabs button[aria-pressed=true]::after{content:'';position:absolute;inset:auto 0 -13px;height:2px;background:var(--nav-accent)}
+.journal-tabs button:is([aria-pressed=true],:focus-visible) .nav-label{--reveal:101%;--line-scale:1}
+@media(hover:hover){.journal-tabs button:hover .nav-label{--reveal:101%;--line-scale:1}}
 .journal-info{font:600 1rem Gellix,Arial,sans-serif;color:#cce4e7;text-transform:none}
 .journal-grid,.journal-notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.3vw,22px)}
 .journal button.journal-card,.journal button.journal-memory{
@@ -109,7 +109,7 @@
  .journal{padding:36px 4% 60px}.journal .category-title{font-size:clamp(2rem,9vw,3rem)}
  .journal-page .journal p{font-size:1rem}
  .journal-bar{flex-direction:column-reverse;margin:1.25rem 0}
- .journal-tabs{justify-content:center;gap:12px}.journal-tabs button{font-size:clamp(.68rem,2.55vw,.91rem)}
+ .journal-tabs{justify-content:center;gap:4px 14px}.journal-tabs button{font-size:clamp(.68rem,2.55vw,.91rem)}
  .journal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .journal-card svg{position:relative;inset:auto;width:34px}
  .journal button.journal-card{gap:10px;min-height:168px;padding:13px}
@@ -120,3 +120,49 @@
  .journal-notes{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.journal *,.journal *::before{transition:none!important}}
+.journal-page .journal :is(.journal-report,.journal-reviews){text-transform:none;text-align:left;min-height:44vh}
+.journal-page .journal :is(.journal-report,.journal-reviews) p{max-width:unset;text-wrap:wrap;margin:1rem 0;font-size:1.05rem}
+.journal-tools,.review-heading,.journal-share,.report-filters{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.journal-tools{margin-bottom:1.6rem}
+.journal-tools h2{font:400 clamp(1.8rem,3vw,2.75rem)/1.06 "Baskerville Old Face",Georgia,serif;color:#ffdcad}
+.journal-tools .journal-actions{margin:0}
+.journal-tools button.watch-button,.journal-share button.watch-button{font-size:1rem;min-height:48px;padding:13px 18px}
+.journal-closed{font:600 1.06rem Gellix,Arial,sans-serif;text-transform:none;color:var(--nav-accent);margin:1.2rem auto}
+.journal-dialog .journal-limit{display:block;text-align:right;font-size:.85rem;letter-spacing:0;color:#a7cbd1;margin-top:4px}
+.journal-share{border-top:1px solid #bce5ff28;margin-top:22px;padding-top:16px;color:#d4ebee;font:500 1rem Gellix,Arial,sans-serif}
+.journal-dialog .review-pair{display:grid;grid-template-columns:1fr 1.6fr;gap:14px}
+.review-pair label{min-width:0}
+.journal-dialog input[type=file]{font-size:.94rem;cursor:pointer}
+.review-preview{display:block;max-width:100%;max-height:160px;margin:16px auto}
+.journal-dialog button:disabled{opacity:.55}
+.review-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.35rem;align-items:start}
+.review-card,.report-scroll{background:linear-gradient(125deg,#143a44ad,#04151be0),url(estrelas.svg);border:1px solid #84b3c044;backdrop-filter:blur(14px);overflow:hidden}
+.review-card{overflow-wrap:anywhere}
+.review-card>img{display:block;width:100%;max-height:350px;object-fit:contain;background:#03111685}
+.review-card>div{padding:clamp(18px,2vw,32px)}
+.review-heading h3{margin:0;flex:1;font:800 clamp(1.35rem,2vw,2rem)/1.12 Gellix,Arial,sans-serif}
+.review-heading strong{color:var(--nav-accent);font:800 1.5rem Gellix,Arial,sans-serif}
+.review-card small{display:block;color:#b5d2d8;font:500 1rem Gellix,Arial,sans-serif;margin-top:9px}
+.journal-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.review-card .journal-actions button{padding:8px 0;color:var(--nav-accent)}
+.review-card .journal-actions button:hover{color:white;text-decoration:underline}
+.report-filters{justify-content:flex-start;margin:24px 0;color:#e2eee9}
+.report-filters :is(select,input){color-scheme:dark;min-width:0;max-width:100%;font:600 1rem Gellix,Arial,sans-serif;background:#08191f;border:1px solid #568290;border-radius:4px;color:white;padding:12px 14px}
+.report-filters strong{margin-left:auto;color:var(--nav-accent)}
+.report-scroll{max-height:65vh;overflow:auto}
+.report-scroll table{width:100%;border-spacing:0;font:500 1.05rem/1.35 Gellix,Arial,sans-serif}
+.report-scroll :is(td,th){padding:15px 20px;border-bottom:1px solid #93d1db22}
+.report-scroll td{overflow-wrap:anywhere}
+.report-scroll th{position:sticky;top:0;color:#ffc591;background:#0e303a;text-transform:uppercase;font-size:.93rem;letter-spacing:.04em}
+.report-scroll tr:nth-child(even){background:#84cce508}
+.report-scroll tr:hover{background:#79d6fa12}
+.report-scroll tr>:last-child{text-align:center;font-weight:800}
+.report-scroll tr>:first-child{width:32%}
+@media(max-width:850px){
+ .review-list{grid-template-columns:1fr}
+ .journal-tools button.watch-button{font-size:.91rem;padding:12px}
+ .report-scroll :is(td,th){padding:12px 7px;font-size:.87rem}
+ .report-scroll th{letter-spacing:0;font-size:.72rem}
+ .report-filters :is(input,select){flex:1 1 160px}
+ .journal-tools .journal-actions{justify-content:flex-start}
+}

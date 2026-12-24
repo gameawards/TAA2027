@@ -49,6 +49,12 @@ const conta=(()=>{
  }
  async function request(action,value){
    const db=await client;
+   if(action==='reviews'){
+     if(db)return run(db.rpc('taa_reviews_2027',{skip_count:value}));
+     const res=await fetch(url+'/rest/v1/rpc/taa_reviews_2027',{method:'POST',headers:{apikey:publishableKey,'Content-Type':'application/json'},body:JSON.stringify({skip_count:value})});
+     if(!res.ok)throw Error('request');
+     return res.json();
+   }
    if(!db)throw Error('401');
    const {data:{session}}=await db.auth.getSession();
    if(!session||session.user.app_metadata?.provider!=='discord')throw Error('401');
