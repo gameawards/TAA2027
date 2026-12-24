@@ -93,7 +93,8 @@
      const dots=el('span',null,'journal-dots');
      for(let n=0;n<5;n++)dots.append(el('i',null,n<games.length?'filled':''));
      const foot=el('span',null,'journal-foot');
-     foot.append(dots,el('small',games.length+' / 5'),el('b',games.length===5?'↗':'+'));
+     foot.append(dots,el('small',games.length+' / 5'));
+     if(games.length===5)foot.append(el('b','↗'));
      decorateCard(card,i);card.append(title,foot);grid.append(card);
      games.forEach((g,slot)=>all.push({g,i,slot}));
    });
