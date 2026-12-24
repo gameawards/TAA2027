@@ -160,6 +160,17 @@
  dialog.setAttribute('aria-labelledby','vote-action vote-award vote-game');
  dialog.append(info,preview,actions);
  decoratePanel(dialog,()=>dialog.close());
+ // Extra stars only on the ballot dialog's own copy of the sky.
+ const voteSky=dialog.querySelector('.vote-stars');
+ let starSeed=2027;
+ const nextStar=()=>((starSeed=Math.imul(starSeed,1664525)+1013904223>>>0)/4294967296);
+ for(let i=0;i<90;i++){
+   const star=document.createElement('i');
+   star.style.left=nextStar()*100+'%';
+   star.style.top=nextStar()*100+'%';
+   star.style.opacity=.17+nextStar()*.31;
+   voteSky.append(star);
+ }
  document.body.append(dialog);
  let pending=null,busy=false;
  cancel.onclick=()=>dialog.close();
