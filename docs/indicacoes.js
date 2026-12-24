@@ -6,7 +6,35 @@
  const stamp=g=>date.format(new Date(g.added));
  const api=(action,p={})=>conta.request('nominations',{action,p});
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
- function button(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
+ function button(text,fn,cls){
+   const b=el('button',text,cls);b.type='button';b.onclick=fn;
+   if(cls==='journal-primary'||cls==='journal-secondary'){
+     b.classList.add('watch-button');
+     b.replaceChildren(el('span',text,'nav-label'));
+   }
+   return b;
+ }
+ // Keep each star field stable when the board refreshes.
+ function sky(seed,count){
+   let state=(seed+1)*17137;
+   const rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+   const x=rand()<.5?18:82,y=rand()<.5?20:80;
+   const axis=(center,cluster)=>((cluster?center+32*(rand()-rand()):rand()*100)+100)%100;
+   const stars=[];
+   for(let n=0;n<count;n++){
+     const cluster=rand()<.4;
+     stars.push('radial-gradient(circle at '+axis(x,cluster).toFixed(1)+'% '+axis(y,cluster).toFixed(1)+'%,rgb(199 240 255 / '+(.12+rand()*.32).toFixed(2)+') '+(.35+rand()*.68).toFixed(2)+'px,transparent 1.6px)');
+   }
+   return stars.join(',');
+ }
+ function decorateCard(card,i){
+   card.style.setProperty('--starscape',sky(i,17+i%6));
+   card.style.setProperty('--sky-x',i*77+'px');
+   card.style.setProperty('--sky-y',i*43+'px');
+   const orbits=el('span',null,'journal-orbits');orbits.setAttribute('aria-hidden','true');
+   card.append(orbits);
+   setupExploreHover(card);
+ }
  const glyphs=[
  'M12 4H36V16C36 32 12 32 12 16ZM12 8H5Q5 22 15 22M36 8H43Q43 22 33 22M24 28V38M15 43H33L30 38H18ZM24 9L26 13L30 14L27 17L28 21L24 19L20 21L21 17L18 14L22 13Z',
  'M15 12H33Q40 12 42 24L45 35Q44 42 38 38L30 30H18L10 38Q4 42 3 35L6 21Q8 12 15 12ZM10 21H20M15 16V26M32 18H33M36 23H37',
@@ -23,7 +51,7 @@
  'M16 32C16 25 11 25 11 17A13 13 0 1 1 37 17C37 25 32 25 32 32ZM17 37H31M21 43H27M24 32V20L19 15M24 20L29 15',
  'M24 4L45 15L24 26L3 15ZM3 24L24 35L45 24M3 33L24 44L45 33',
  'M5 6H27V15H42V42H5ZM15 28H32M24 20V36',
- 'M24 4L45 41H3ZM24 17V28M24 34V35'
+ 'M34 26L25 42Q23 45 20 43Q17 41 18 37L20 29H9Q4 29 5 24L9 9Q10 5 15 5H30L34 8ZM34 6H43V28H34Z'
  ];
  let lists={},ready=false,guest=false,loading=false,dialog=null,writing=false;
  const entries=i=>lists[i]?.entries||[];
@@ -39,21 +67,20 @@
      const games=entries(i);
      const card=button('',()=>openList(i),'journal-card');
      card.setAttribute('aria-label',name+' · '+games.length+' de 5');
-     card.style.setProperty('--sky-x',i*77+'px');
-     card.style.setProperty('--sky-y',i*43+'px');
+
      card.innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyphs[i]+'"/></svg>';
      const title=heading(i);title.className='journal-cat';
      const dots=el('span',null,'journal-dots');
      for(let n=0;n<5;n++)dots.append(el('i',null,n<games.length?'filled':''));
      const foot=el('span',null,'journal-foot');
      foot.append(dots,el('small',games.length+' / 5'),el('b',games.length===5?'↗':'+'));
-     card.append(title,foot);grid.append(card);
+     decorateCard(card,i);card.append(title,foot);grid.append(card);
      games.forEach((g,slot)=>all.push({g,i,slot}));
    });
    all.sort((a,b)=>b.g.added.localeCompare(a.g.added));
    for(const {g,i,slot} of all){
      const card=button('',()=>openList(i,slot),'journal-memory');
-     card.append(el('small',awards2027[i].name),el('strong',g.title));
+     decorateCard(card,i+slot);card.append(el('small',awards2027[i].name),el('strong',g.title));
      if(g.memo)card.append(el('span',g.memo));
      card.append(el('time',stamp(g)));wall.append(card);
    }
@@ -80,6 +107,9 @@
    const d=el('dialog',null,'journal-dialog');dialog=d;
    d.setAttribute('aria-label',title);document.body.append(d);
    decoratePanel(d,()=>{if(!writing)d.close()});
+   const stars=d.querySelector('.vote-stars');
+   stars.querySelectorAll('i').forEach(dot=>dot.remove());
+   stars.style.backgroundImage=sky(29,60);
    d.oncancel=e=>{if(writing)e.preventDefault()};
    d.onclose=()=>{d.remove();if(dialog===d)dialog=null};
    return d;
@@ -110,7 +140,8 @@
      input.maxLength=110;input.required=true;input.placeholder='Digite o título do jogo';input.value=item?.title||'';label.append(input);
      const note=el('label','Lembrança privada (opcional)'),memo=el('textarea');
      memo.maxLength=280;memo.rows=2;memo.placeholder='O que ficou na memória?';memo.value=item?.memo||'';note.append(memo);
-     const actions=el('div',null,'journal-actions'),save=el('button',item?'Salvar alterações':'Indicar jogo','journal-primary');
+     const actions=el('div',null,'journal-actions'),save=button(item?'Salvar alterações':'Indicar jogo',null,'journal-primary');
+     save.type='submit';
      if(item)actions.append(button('Remover',()=>{if(confirm('Remover “'+item.title+'” e sua lembrança desta categoria?'))write('remove')},'journal-remove'),button('Voltar',()=>paint(),'journal-secondary'));
      actions.append(save);form.append(label,note,actions);body.append(form,status);
      form.onsubmit=e=>{e.preventDefault();write(item?'edit':'add')};
