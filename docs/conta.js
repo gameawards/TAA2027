@@ -25,8 +25,8 @@ const conta=(()=>{
      location.replace(target.origin===base.origin&&target.pathname===base.pathname?target.href:base.href);
      return new Promise(()=>{});
    }
-   if(mode==='previa')db.auth.onAuthStateChange(event=>{
-     if(event==='SIGNED_OUT')location.replace(base.href);
+   db.auth.onAuthStateChange(event=>{
+     if(event==='SIGNED_OUT'&&(mode==='previa'||location.hash==='#indicacoes'))location.replace(base.href);
    });
    return db;
  }):null);
@@ -57,6 +57,11 @@ const conta=(()=>{
      if(value!==undefined)await run(db.from('taa_profiles').upsert({member:id,avatar:value}));
      const [row,host]=await Promise.all([run(db.from('taa_profiles').select('avatar').eq('member',id).maybeSingle()),run(db.rpc('taa_is_host'))]);
      return {avatar:row?.avatar??null,host};
+   }
+   if(action==='nominations'){
+     const {data,error}=await db.rpc('taa_nominations_2027',value);
+     if(error)throw Error(error.code==='42501'?'403':error.message);
+     return data;
    }
    if(action==='stream'){
      const {error}=await db.rpc('taa_stream_2027',value);

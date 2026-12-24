@@ -452,6 +452,7 @@ footer,.inside{max-width:1260px;margin:auto}
 </script>
 <script defer src="./neve.js?v=45"></script>
 <link rel="stylesheet" href="./editor.css?v=52">
+<link rel="stylesheet" href="./indicacoes.css?v=54">
 </head>
 <body id="inicio">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -477,6 +478,7 @@ footer,.inside{max-width:1260px;margin:auto}
 <header class="site-header">
 <nav class="navbar" aria-label="Principal">
 <a class="brand" href="#inicio" aria-label="The Axuléia Awards, início"><span class="nav-label logo-label"><span class="logo-fill" aria-hidden="true"></span></span></a>
+<a href="#indicacoes"><span class="nav-label">Indicações</span></a>
 <a href="#nomeados"><span class="nav-label">Nomeados</span></a>
 <a href="#discord"><span class="nav-label">Discord</span></a>
 <a href="#sobre"><span class="nav-label">Sobre</span></a>
@@ -573,6 +575,17 @@ footer,.inside{max-width:1260px;margin:auto}
 </template>
 <div class="sparks category-lights" aria-hidden="true" hidden></div>
 <div class="nominees-content">
+<section data-view="indicacoes" class="journal" hidden>
+<h1 tabindex="-1" class="category-title">Indicações</h1>
+<p class="journal-lead">Quais jogos marcaram seu ano? Indique até cinco por categoria e volte quando quiser para completar seu quadro.</p>
+<div class="journal-bar">
+<div class="journal-tabs"><button data-view-board aria-pressed="true">Categorias</button><button data-view-notes aria-pressed="false">Minhas lembranças</button><button data-tally hidden>Apuração</button></div>
+<div class="journal-info" role="status"></div>
+</div>
+<div class="journal-grid"></div>
+<div class="journal-notes" hidden></div>
+<p class="journal-dates">Podem concorrer jogos lançados de 21 de novembro de 2026 a 29 de outubro de 2027.</p>
+</section>
 <section data-view="sobre" hidden>
 <div class="intro-taa" id="visao-geral">
 <h1 tabindex="-1">Sobre</h1>
@@ -652,7 +665,7 @@ footer,.inside{max-width:1260px;margin:auto}
 <h2 tabindex="-1">O processo da premiação</h2>
 <div class="question-grid">
 <article><h3>Como os jogos serão indicados?</h3>
-<p>No fim de outubro, a equipe divulgará o formulário de indicações no <a href="https://discord.gg/yvKmJ26KXg" target="_blank" rel="noopener noreferrer">Discord do Axuléia</a>. Cada pessoa poderá indicar até cinco jogos elegíveis por categoria.</p>
+<p>Entre com o Discord na aba <a href="#indicacoes">Indicações</a> e indique até cinco jogos por categoria. Você pode voltar ao longo do ano para editar suas escolhas. As lembranças que escrever ficam privadas.</p></p>
 <p>A equipe conferirá as indicações e selecionará os cinco jogos mais indicados de cada categoria para a lista final de nomeados.</p></article>
 <article><h3>Como os vencedores serão escolhidos?</h3>
 <p>Os jogadores decidem 100% do resultado. A votação será feita aqui no site, na aba <a href="#nomeados">Nomeados</a>. Em cada categoria, vence o jogo que receber mais votos.</p>
@@ -1025,9 +1038,10 @@ function showPage() {
   document.querySelector('#home-main').hidden = !!selected;
   panels.forEach(panel => panel.hidden = panel !== selected);
   nominees.classList.toggle('category-page',index>=0||route==='categorias');
+  nominees.classList.toggle('journal-page',route==='indicacoes');
   nominees.classList.toggle('discord-page',route === 'discord');
   activeGuide=menus.find(({menu})=>selected?.contains(menu));
-  nominees.classList.toggle('about-page',!!activeGuide||index>=0||route==='categorias');
+  nominees.classList.toggle('about-page',!!activeGuide||index>=0||route==='categorias'||route==='indicacoes');
   nominees.classList.toggle('cropped-art',route==='nomeados'||route==='discord');
   changeAward(index);
   restartStrokes(route);
@@ -1079,4 +1093,4 @@ function updateCountdown(now = new Date()) {
 updateCountdown();
 setInterval(updateCountdown, 60000);
 </script>
-<script src="./config.js"></script><script src="./conta.js?v=52"></script><script src="./janelas.js?v=35"></script><script src="./teste.js?v=26"></script><script src="./previa.js?v=52"></script><script src="./perfil.js?v=48"></script></body></html>
+<script src="./config.js"></script><script src="./conta.js?v=54"></script><script src="./janelas.js?v=35"></script><script src="./teste.js?v=26"></script><script src="./previa.js?v=52"></script><script src="./perfil.js?v=48"></script><script src="./indicacoes.js?v=54"></script></body></html>

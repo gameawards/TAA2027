@@ -1,0 +1,91 @@
+.navbar a[href="#indicacoes"][aria-current] .nav-label{--reveal:101%;--line-scale:1}
+@media(min-width:769px) and (max-width:1300px){
+ .site-header .navbar{gap:1vw;padding-inline:12px 160px}
+ .site-header .navbar a{font-size:clamp(.69rem,1.32vw,.92rem);padding-inline:.22rem}
+}
+@media(max-width:768px){
+ .site-header .navbar,.site-header:has(#snow-toggle:not([hidden])) .navbar{display:grid;grid-template-columns:40px 1.14fr 1fr .9fr;gap:0;grid-template-rows:42px 42px}
+ .site-header .navbar a:last-child{grid-column:3/5;grid-row:2}
+ .site-header .navbar a[href="#faq"]{grid-area:2/2;justify-self:end;margin-right:1%}
+ .site-header .navbar a[href="#sobre"]{grid-area:2/2;justify-self:start}
+ .site-header .navbar a{font-size:clamp(.58rem,2.5vw,.85rem);padding-inline:1px}
+}
+@media(max-width:460px){
+ .site-header .navbar a{letter-spacing:0}
+ .site-header .navbar a[href="#faq"]{grid-area:2/3;justify-self:start}
+ .site-header .navbar a[href="#sobre"]{justify-self:center}
+ .site-header .navbar a:last-child{justify-self:end;width:75%;line-height:1.1}
+}
+.journal{max-width:1510px;margin:auto;padding:clamp(3rem,6vh,5rem) 5% 6rem;text-align:center}
+.journal-page{--blue-edge:.58;--blue-mid:.29}
+.journal-page::before{filter:url(#soft-lights) blur(7px) contrast(1.1) brightness(.23)}
+.journal-page .journal p{font:500 1.13rem/1.45 Gellix,Arial,sans-serif;margin:12px auto 0;max-width:58ch;text-wrap:balance}
+.journal-page .journal .journal-dates{font-size:.96rem;color:#acc7cd;max-width:none;margin-top:2.2rem}
+.journal-bar,.journal-tabs,.journal-actions,.journal-foot{display:flex;align-items:center}
+.journal-bar{justify-content:space-between;gap:12px;flex-wrap:wrap;margin:clamp(1.6rem,4vh,3rem) 0 1.3rem;border-bottom:1px solid #94cad545;padding-bottom:12px}
+.journal-tabs,.journal-actions{gap:clamp(12px,2vw,28px);flex-wrap:wrap}
+.journal button,.journal-dialog button:not(.panel-close){border:0;background:none;color:white;cursor:pointer;font:700 1rem/1.22 Gellix,Arial,sans-serif;transition:background-color .24s,color .24s,transform .28s,border-color .28s,box-shadow .28s}
+.journal button:focus-visible,.journal-dialog :focus-visible{outline:2px solid #ffd597;outline-offset:3px}
+.journal-tabs button{padding:12px 0;text-transform:uppercase;position:relative}
+.journal-tabs button[aria-pressed=true],.journal-tabs button:hover{color:var(--nav-accent)}
+.journal-tabs button[aria-pressed=true]::after{content:'';position:absolute;inset:auto 0 -13px;height:2px;background:var(--nav-accent)}
+.journal-info{font:600 1rem Gellix,Arial,sans-serif;color:#cce4e7;text-transform:none}
+.journal-grid,.journal-notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.3vw,22px)}
+.journal button.journal-card,.journal button.journal-memory{
+ position:relative;isolation:isolate;overflow:hidden;text-align:left;padding:clamp(14px,1.5vw,26px);border:1px solid #427482a6;border-radius:5px;
+ background:linear-gradient(125deg,#112f38e8,#05171cee),#061820;display:flex;flex-direction:column;justify-content:space-between;gap:20px;
+ min-height:clamp(150px,12.5vw,198px);box-shadow:0 6px 22px #01101657}
+.journal-card::before,.journal-memory::before{content:'';position:absolute;inset:0;z-index:-1;
+ background:url(estrelas.svg) var(--sky-x,0) var(--sky-y,0),url(orbitas.svg) var(--sky-x,0) var(--sky-y,0)/930px auto,radial-gradient(ellipse at 95% 0%,#2d839544,transparent 68%);transition:transform .65s ease,opacity .4s;opacity:.8}
+.journal-card svg{position:absolute;top:14%;right:6%;width:21%;color:#ffd59f;opacity:.73;filter:drop-shadow(0 0 9px #f6ae6544);transition:transform .4s,opacity .35s}
+.journal-cat{font-size:clamp(1rem,1.42vw,1.4rem);text-transform:uppercase;width:78%;text-wrap:balance;line-height:1.05;margin:auto 0}
+.journal-cat strong{font-weight:800}
+.journal-cat span{display:block;font:400 1.21em/1.06 "Baskerville Old Face",Georgia,serif;margin-top:.16em}
+.journal-foot{width:100%;gap:12px}
+.journal-foot b{margin-left:auto;font:400 1.5rem/1 Arial;color:var(--nav-accent)}
+.journal-foot small{color:#b7d3d9;font-size:.85rem}
+.journal-dots{display:flex;gap:6px}
+.journal-dots i{width:8px;height:8px;border:1px solid #80a8ae88;transform:rotate(45deg)}
+.journal-dots .filled{background:var(--nav-accent);border-color:#ffd597;box-shadow:0 0 7px #ec9f5855}
+.journal button:is(.journal-card,.journal-memory):is(:hover,:focus-visible){transform:translateY(-3px);border-color:var(--nav-accent);box-shadow:0 8px 24px #010d12,0 0 16px #ffb25920}
+.journal-card:hover::before,.journal-memory:hover::before{transform:scale(1.11);opacity:1}
+.journal-card:hover svg{opacity:1;transform:rotate(6deg) scale(1.1)}
+.journal-notes{grid-template-columns:repeat(3,minmax(0,1fr));text-transform:none}
+.journal-notes>p,.journal-notes>button.journal-secondary{grid-column:1/-1;justify-self:center}
+.journal button.journal-memory{overflow-wrap:anywhere;gap:12px;justify-content:flex-start}
+.journal-memory small,.journal-dialog small{color:var(--nav-accent);text-transform:uppercase;letter-spacing:.06em;font:800 .84rem Gellix,Arial,sans-serif}
+.journal-memory strong{font:800 1.45rem/1.12 Gellix,Arial,sans-serif}
+.journal-memory span{font:400 1.17rem/1.38 "Baskerville Old Face",Georgia,serif;white-space:pre-line}
+.journal-memory time,.journal-saved time{font-size:.86rem;color:#accbd1;margin-top:auto}
+.journal-dialog.award-panel{width:min(94vw,610px);padding:2.4rem clamp(18px,4vw,40px) 1.4rem;text-align:left;text-transform:none;color-scheme:dark}
+.journal-dialog h2{font:400 clamp(1.75rem,3vw,2.45rem)/1.07 "Baskerville Old Face",Georgia,serif;text-transform:uppercase;margin:10px 16px 20px 0}
+.journal-dialog p{font:500 1rem/1.4 Gellix,Arial,sans-serif;color:#cae1e5;margin:10px 0 14px;overflow-wrap:anywhere}
+.journal-dialog h3{color:var(--nav-accent);margin:1.4em 0 .5em}
+.journal-dialog .journal-status{color:#ffbf84;margin-bottom:0}
+.journal-dialog label{display:block;font:700 1rem Gellix,Arial,sans-serif;margin-top:16px}
+.journal-dialog input,.journal-dialog textarea{display:block;background:#021216ad;border:1px solid #487481;border-radius:4px;padding:12px;color:white;width:100%;font:500 1rem/1.25 Gellix,Arial,sans-serif;margin-top:6px;resize:vertical}
+.journal-dialog .journal-saved button{width:100%;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;text-align:left;padding:12px 0;border-bottom:1px solid #c9e6ed33}
+.journal-saved strong{overflow-wrap:anywhere}
+.journal-saved span,.journal-saved [aria-pressed=true] strong,.journal-saved button:hover strong{color:var(--nav-accent)}
+.journal-actions{margin-top:20px;gap:10px;justify-content:flex-end}
+.journal-actions .journal-remove{margin-right:auto}
+.journal-dialog button.journal-remove:hover{color:#ffb587}
+:is(.journal,.journal-dialog) button:is(.journal-primary,.journal-secondary){padding:13px 20px;background:var(--nav-accent);color:#06181c;border-radius:4px;font-weight:800}
+:is(.journal,.journal-dialog) button.journal-secondary{background:#113745;color:white}
+:is(.journal,.journal-dialog) button:is(.journal-primary,.journal-secondary):hover{background:#216e82;color:white}
+@media(max-width:1080px){.journal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.journal-notes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .journal{padding:36px 4% 60px}.journal .category-title{font-size:clamp(2rem,9vw,3rem)}
+ .journal-page .journal p{font-size:1rem}
+ .journal-bar{flex-direction:column-reverse;margin:1.25rem 0}
+ .journal-tabs{justify-content:center;gap:12px}.journal-tabs button{font-size:clamp(.68rem,2.55vw,.91rem)}
+ .journal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .journal-card svg{position:relative;inset:auto;width:34px}
+ .journal button.journal-card{gap:10px;min-height:168px;padding:13px}
+ .journal-cat{width:100%;font-size:clamp(.85rem,3.7vw,1.14rem)}
+ .journal-foot{gap:8px}.journal-dots i{width:6px;height:6px}.journal-foot small{font-size:.74rem}
+ .journal-saved time{display:none}
+ .journal-dialog .journal-saved button{grid-template-columns:1fr auto}
+ .journal-notes{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.journal *,.journal *::before{transition:none!important}}

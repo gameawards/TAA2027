@@ -1,0 +1,31 @@
+// Integration test in an ephemeral database. Requires @electric-sql/pglite. Run from the repository root.
+import {PGlite} from '@electric-sql/pglite'
+import {readFileSync,readdirSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const db=new PGlite(),host='11111111-1111-1111-1111-111111111111',user='22222222-2222-2222-2222-222222222222'
+await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);
+insert into auth.users values('${host}'),('${user}');
+create function auth.uid() returns uuid language sql as $$ select current_setting('test.member')::uuid $$;
+create function auth.jwt() returns jsonb language sql as $$select '{"app_metadata":{"provider":"discord"},"amr":[{"method":"oauth"}]}'::jsonb$$;`)
+for(let f of readdirSync('supabase').filter(x=>x.endsWith('.sql')).sort())await db.exec(readFileSync('supabase/'+f,'utf8'))
+const call=async(a,p={})=>(await db.query('select public.taa_nominations_2027($1,$2) as v',[a,JSON.stringify(p)])).rows[0].v
+await db.exec(`insert into taa_private.host(account) values ('${host}');set role anon`)
+await assert.rejects(call('mine'))
+await db.exec(`set role authenticated;set test.member='${user}'`)
+await assert.rejects(call('totals'));await assert.rejects(call('add',{category:16,title:'X'}))
+let args={category:0,title:'Game',memo:'Private'}
+let d=await call('add',args);await assert.rejects(call('add',args),/stale/)
+args.version=d.lists[0].version
+await assert.rejects(call('add',{...args,title:' gamE '}),/duplicate/)
+for(let i=1;i<5;i++){d=await call('add',{...args,title:'Game '+i});args.version=d.lists[0].version}
+await assert.rejects(call('add',{...args,title:'Six'}),/full/)
+let date=d.lists[0].entries[0].added
+d=await call('edit',{...args,title:'Edited',slot:0});assert.equal(d.lists[0].entries[0].added,date)
+d=await call('remove',{...args,version:d.lists[0].version,slot:1})
+assert.equal(d.lists[0].entries.length,4)
+await db.exec(`set test.member='${host}'`)
+assert.deepEqual((await call('mine')).lists,{})
+await call('add',{category:0,title:'edited'})
+let report=await call('totals');assert.equal(report[0].total,2);assert(!JSON.stringify(report).includes('Private'))
+await db.exec(`set test.member='${user}'`);assert.deepEqual(await call('mine'),d)
+console.log('DB PASS')

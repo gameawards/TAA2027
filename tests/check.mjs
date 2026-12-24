@@ -13,7 +13,7 @@ console.log('Scripts, links locais, cartões e bloqueio sem sessão OK');
 const source=fs.readFileSync('docs/conta.js','utf8');
 for (const enabled of [false,true]){
  let call;
- const fake={...config,AbortSignal,window:{taaConfig:{url:'https://example.org',publishableKey:'test'}},fetch:async()=>({ok:true,json:async()=>({external:{discord:enabled,google:!enabled}})}),sessionStorage:{setItem(){}},location:{...config.location,assign(url){call=url}},mock:{createClient:()=>({auth:{signInWithOAuth:async options=>{call=options;return {}}}})}};
+ const fake={...config,AbortSignal,window:{taaConfig:{url:'https://example.org',publishableKey:'test'}},fetch:async()=>({ok:true,json:async()=>({external:{discord:enabled,google:!enabled}})}),sessionStorage:{setItem(){}},location:{...config.location,assign(url){call=url}},mock:{createClient:()=>({auth:{onAuthStateChange(){},signInWithOAuth:async options=>{call=options;return {}}}})}};
  vm.runInNewContext(source.replace(/import\('[^']+'\)/,'Promise.resolve(mock)')+';this.api=conta',fake);
  await fake.api.login();
  assert.equal(fake.api.configured,enabled);
