@@ -8,7 +8,7 @@ O GitHub Pages publica a pasta `docs` da branch `main`. Para visualizar localmen
 
 A aba [Indicações](https://gameawards.github.io/TAA2027/#indicacoes) aceita até cinco jogos por categoria por conta Discord. A data de inclusão e a lembrança opcional ficam no quadro pessoal da conta. Cada alteração é salva no Supabase. Em **Indicações → Apuração**, a conta mestra consulta totais por jogo, encerra ou reabre as indicações e exporta o CSV integral. Ao combinar variantes de títulos, conte uma vez cada código por categoria e jogo dentro de um mesmo arquivo. Os códigos podem mudar entre exportações. A votação e as reviews são independentes.
 
-Em **Reviews**, visitantes leem opiniões públicas. O autor autenticado pode excluir ou editar sua review. A conta mestra também pode remover reviews. As lembranças privadas não são copiadas para a publicação.
+Em **Reviews**, visitantes leem opiniões públicas. O autor autenticado pode excluir ou editar sua review. A conta mestra também pode remover reviews. Ao abrir o formulário pela indicação, o título e a lembrança são copiados para um rascunho editável. A publicação requer confirmação. Cada conta pode curtir, não curtir ou retirar sua reação.
 
 ## Editor e votação de 2027
 

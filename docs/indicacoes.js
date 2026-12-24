@@ -161,7 +161,7 @@
      });
      body.append(list);
      if(!accepting){
-       if(item)body.append(el('p',item.memo||'Sem lembrança escrita.','journal-text'));
+       if(item)body.append(el('p',item.memo||'Sem lembrança escrita.','journal-text'),button('Publicar review',()=>reviewForm(null,item.title,item.memo),'journal-secondary'),status);
        body.append(el('p','Indicações encerradas.'));
        return;
      }
@@ -174,7 +174,7 @@
      save.type='submit';
      if(item)actions.append(button('Remover',()=>{if(confirm('Remover “'+item.title+'” e sua lembrança desta categoria?'))write('remove')},'journal-remove'),button('Voltar',()=>paint(),'journal-secondary'));
      actions.append(save);form.append(label,note,actions);body.append(form,status);
-     const compose=button('Publicar review',()=>reviewForm(null,input.value.trim()),'journal-secondary');
+     const compose=button('Publicar review',()=>reviewForm(null,input.value.trim(),memo.value),'journal-secondary');
      const share=el('div',null,'journal-share');
      share.append(el('span','Quer escrever uma opinião pública?'),compose);
      body.append(share);
@@ -258,6 +258,33 @@
      if(token===reportGen)report.replaceChildren(el('p','Não foi possível conferir os dados.'),button('Recarregar apuração',()=>showReport(),'journal-secondary'));
    }
  }
+ function reviewReader(scroll){
+   const reader=el('div',null,'review-reader'),track=el('div',null,'review-track'),thumb=el('i');
+   track.append(thumb);reader.append(scroll,track);
+   let travel,limit,grab=0;
+   function measure(){
+     const h=scroll.clientHeight;
+     limit=scroll.scrollHeight-h;
+     track.hidden=!h||limit<=1;
+     if(track.hidden)return;
+     const size=Math.max(22,h*h/scroll.scrollHeight);
+     travel=h-size;thumb.style.height=size+'px';
+     move();
+   }
+   function move(){if(limit>0)thumb.style.top=travel*scroll.scrollTop/limit+'px'}
+   function seek(e){
+     if(track.hasPointerCapture(e.pointerId)&&travel>0)
+       scroll.scrollTop=(e.clientY-track.getBoundingClientRect().top-grab)*limit/travel;
+   }
+   track.onpointerdown=e=>{
+     grab=e.target===thumb?e.clientY-thumb.getBoundingClientRect().top:thumb.offsetHeight/2;
+     track.setPointerCapture(e.pointerId);seek(e);
+   };
+   track.onpointermove=seek;scroll.onscroll=move;
+   const observer=new ResizeObserver(measure);
+   observer.observe(reader);for(const child of scroll.children)observer.observe(child);
+   return reader;
+ }
  async function showReviews(offset=0){
    const gen=++feedGen;
    const tools=el('div',null,'journal-tools'),items=el('div',null,'review-list'),line=el('p','Carregando reviews…');
@@ -274,14 +301,37 @@
        const head=el('div',null,'review-heading');
        head.append(el('h3',r.game),el('strong',Number(r.score).toLocaleString('pt-BR')+' / 10'));
        const text=el('p',r.body,'journal-text'),controls=el('div',null,'journal-actions');
-       content.append(head,el('small',(r.signature||'Anônimo')+' · '+stamp(r)),text);
-       if(r.body.length>340){
-         text.textContent=r.body.slice(0,340)+'…';
-         const more=button('Ler mais',()=>{
-           const expanded=more.textContent==='Ler mais';
-           more.textContent=expanded?'Mostrar menos':'Ler mais';text.textContent=expanded?r.body:r.body.slice(0,340)+'…';
-         });controls.append(more);
+       const scroll=el('div',null,'review-scroll');
+       scroll.tabIndex=0;scroll.setAttribute('aria-label','Review de '+r.game);
+       scroll.append(head,el('small',(r.signature||'Anônimo')+' · '+stamp(r)),text);
+       content.append(reviewReader(scroll));
+       const reactions=el('div',null,'review-reactions');
+       const buttons=[1,-1].map(value=>{
+         const b=button('',async()=>{
+           if(!ready){
+             const d=popup('Entrar para reagir');
+             d.append(el('h2','Entre para reagir'),loginButton(),el('p',null,'journal-status'));
+             d.lastChild.role='status';d.showModal();return;
+           }
+           buttons.forEach(x=>x.disabled=true);
+           try{
+             Object.assign(r,await conta.request('react',{target:r.id,value:r.reaction===value?0:value}));
+             update();
+           }catch{alert('Não foi possível registrar sua reação. Tente novamente.')}
+           finally{buttons.forEach(x=>x.disabled=false)}
+         });
+         b.title=value===1?'Curtir':'Não curtir';
+         b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 10H3v11h4zm0 0 5-8c2 0 3 1 2 5l-.5 2H19q3 0 2 4l-2 6q-.5 2-3 2H7Z"/></svg><span></span>';
+         reactions.append(b);return b;
+       });
+       function update(){
+         buttons.forEach((b,i)=>{
+           const n=(i?r.dislikes:r.likes)||0;
+           b.lastChild.textContent=n;b.setAttribute('aria-label',b.title+' · '+n);
+           b.setAttribute('aria-pressed',String(r.reaction===(i?-1:1)));
+         });
        }
+       update();controls.append(reactions);
        if(r.mine)controls.append(button('Editar',()=>reviewForm(r)));
        if(r.mine||!tally.hidden)controls.append(button('Excluir',async()=>{
          if(!confirm('Excluir esta review pública de “'+r.game+'”?'))return;
@@ -296,27 +346,61 @@
      feed.append(pages);
    }catch{if(gen===feedGen){line.textContent='Não foi possível carregar as reviews.';feed.append(button('Tentar novamente',()=>showReviews(),'journal-secondary'))}}
  }
- async function resizeCover(file){
-   if(!/^image\/(jpeg|png|webp|avif)$/.test(file.type)||file.size>20*1024*1024)throw Error('image');
-   const img=await createImageBitmap(file);
-   try{
-     const canvas=el('canvas');
-     for(const width of [1080,850,640]){
-       const k=Math.min(1,width/Math.max(img.width,img.height));
-       canvas.width=Math.max(1,Math.round(img.width*k));canvas.height=Math.max(1,Math.round(img.height*k));
-       const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,canvas.width,canvas.height);
-       const url=canvas.toDataURL('image/webp',.87);
+ function coverEditor(){
+   const box=el('div',null,'review-crop'),canvas=el('canvas',null,'review-preview');
+   const label=el('label','Zoom'),zoom=el('input');
+   zoom.type='range';zoom.min=1;zoom.max=4;zoom.step=.01;zoom.value=1;
+   label.append(zoom);
+   canvas.width=1080;canvas.height=720;canvas.tabIndex=0;
+   canvas.setAttribute('aria-label','Posicione a foto com o mouse, toque ou setas');
+   box.append(el('p','Arraste a foto para ajustar o fundo da review.'),canvas,label);
+   box.hidden=true;
+   let img,x=0,y=0,drag;
+   function clear(){img?.close();img=null;box.hidden=true;drag=null}
+   function paint(){
+     const k=Math.max(1080/img.width,720/img.height)*Number(zoom.value);
+     const w=img.width*k,h=img.height*k;
+     x=Math.max(540-w/2,Math.min(w/2-540,x));
+     y=Math.max(360-h/2,Math.min(h/2-360,y));
+     const ctx=canvas.getContext('2d');
+     ctx.clearRect(0,0,1080,720);ctx.imageSmoothingQuality='high';
+     ctx.drawImage(img,540-w/2+x,360-h/2+y,w,h);
+   }
+   zoom.oninput=paint;
+   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e};
+   canvas.onlostpointercapture=()=>drag=null;
+   canvas.onpointermove=e=>{
+     if(!drag||drag.pointerId!==e.pointerId)return;
+     const scale=1080/canvas.clientWidth;
+     x+=(e.clientX-drag.clientX)*scale;y+=(e.clientY-drag.clientY)*scale;
+     drag=e;paint();
+   };
+   canvas.onkeydown=e=>{
+     if(!e.key.startsWith('Arrow'))return;
+     e.preventDefault();x+=e.key==='ArrowLeft'?-14:e.key==='ArrowRight'?14:0;
+     y+=e.key==='ArrowUp'?-14:e.key==='ArrowDown'?14:0;paint();
+   };
+   async function load(file){
+     if(!/^image\/(jpeg|png|webp|avif)$/.test(file.type)||file.size>20*1024*1024)throw Error('image');
+     const next=await createImageBitmap(file);
+     clear();img=next;zoom.value=1;x=y=0;box.hidden=false;paint();
+     canvas.scrollIntoView({block:'nearest'});
+   }
+   function encode(){
+     for(const q of [.88,.76,.61,.45,.3]){
+       const url=canvas.toDataURL('image/webp',q);
        if(url.startsWith('data:image/webp;base64,')&&url.length<=320000)return url;
      }
-   }finally{img.close()}
-   throw Error('image');
+     throw Error('image');
+   }
+   return {box,load,encode,clear};
  }
- function reviewForm(previous=null,game=''){
+ function reviewForm(previous=null,game='',draft=''){
    const parent=dialog;
    const d=popup(previous?'Editar review':'Publicar review');
    d.addEventListener('close',()=>{if(parent?.open)dialog=parent});
    const status=el('p',null,'journal-status');status.role='status';
-   d.append(el('h2',previous?'Editar review':'Publicar review'),el('p','Esta review ficará pública. Sua lembrança privada continua só no seu quadro.'));
+   d.append(el('h2',previous?'Editar review':'Publicar review'),el('p',draft?'Copiamos sua lembrança. Revise o texto antes de publicá-lo para todos. O original continua privado.':'Esta review ficará pública após a confirmação.'));
    if(!ready){d.append(loginButton(),status);d.showModal();return}
    const form=el('form'),pair=el('div',null,'review-pair');
    function field(label,name,max,value='',parent=form){
@@ -325,7 +409,7 @@
      wrap.append(input);parent.append(wrap);return input;
    }
    const title=field('Nome do jogo','game',110,previous?.game||game);
-   const body=field('O que você achou?','body',5000,previous?.body);longText(body);
+   const body=field('O que você achou?','body',5000,previous?.body??draft);longText(body);
    form.append(pair);
    const score=field('Nota de 0 a 10','score',4,previous?.score,pair);
    score.type='number';score.min=0;score.max=10;score.step=.1;score.placeholder='0–10';
@@ -334,22 +418,27 @@
    const label=el('label','Foto do jogo (opcional)'),file=el('input'),pic=el('img',null,'review-preview');
    file.type='file';file.accept='image/jpeg,image/png,image/webp,image/avif';label.append(file);
    let cover=previous?.cover||null;
-   const clear=button('Remover foto',()=>{cover=null;file.value='';display()});
-   function display(){clear.hidden=pic.hidden=!cover;if(cover)pic.src=cover;else pic.removeAttribute('src')}
+   const crop=coverEditor();
+   d.addEventListener('close',crop.clear);
+   const clear=button('Remover foto',()=>{crop.clear();cover=null;file.value='';display()});
+   function display(){clear.hidden=!cover&&crop.box.hidden;pic.hidden=!cover||!crop.box.hidden;if(cover)pic.src=cover;else pic.removeAttribute('src')}
    display();
    const actions=el('div',null,'journal-actions'),post=button(previous?'Salvar review':'Publicar review',null,'journal-primary');post.type='submit';
    file.onchange=async()=>{
      const f=file.files[0];if(!f)return;
      file.disabled=post.disabled=clear.disabled=true;status.textContent='Preparando foto…';
-     try{cover=await resizeCover(f);display();status.textContent=''}
+     try{await crop.load(f);if(!d.open){crop.clear();return}display();status.textContent=''}
      catch{status.textContent='Use uma imagem JPG, PNG, WebP ou AVIF de até 20 MB.';file.value=''}
      finally{file.disabled=post.disabled=clear.disabled=false}
    };
    actions.append(button('Cancelar',()=>d.close(),'journal-secondary'),post);
-   form.append(label,pic,clear,status,actions);d.append(form);
+   form.append(label,pic,crop.box,clear,status,actions);d.append(form);
    form.onsubmit=async e=>{
      e.preventDefault();if(writing||post.disabled)return;
      if(!title.value.trim()||!body.value.trim()){status.textContent='Preencha o título e a review.';return}
+     if(!crop.box.hidden){
+       try{cover=crop.encode()}catch{status.textContent='Não foi possível preparar a foto. Escolha outra imagem.';return}
+     }
      if(!confirm('Publicar sua opinião, nota e os dados preenchidos para todos os visitantes?'))return;
      writing=true;d.inert=true;status.textContent='Salvando…';
      try{

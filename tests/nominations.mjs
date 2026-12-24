@@ -35,6 +35,13 @@ const page=async()=>(await db.query('select public.taa_reviews_2027() v')).rows[
 const rev={game:'Sea of Sorrow',body:'R'.repeat(5000),score:9.5}
 await call('review_save',rev)
 const {id}= (await page())[0]
+const react=async v=>(await db.query('select public.taa_react_2027($1,$2) v',[id,v])).rows[0].v
+await assert.rejects(react(2))
+assert.deepEqual(await react(1),{likes:1,dislikes:0,reaction:1})
+assert.equal((await react(1)).likes,1)
+assert.deepEqual(await react(-1),{likes:0,dislikes:1,reaction:-1})
+assert.equal((await react(0)).dislikes,0)
+await react(1)
 await assert.rejects(call('review_save',{...rev,score:11}))
 await assert.rejects(call('review_save',{...rev,body:'R'.repeat(5001)}))
 await call('review_save',{...rev,id,body:'Updated'})
@@ -42,10 +49,13 @@ await call('add',{category:3,title:'Sea of Sorrow',memo:'Z'.repeat(5000)})
 let more=await call('mine')
 await call('add',{category:3,title:'Silksong Sea of Sorrow',version:more.lists[3].version})
 await db.exec("set role anon;set test.member='00000000-0000-0000-0000-000000000000'")
+await assert.rejects(react(1))
 const pub=(await page())[0]
+assert.equal(pub.likes,1);assert.equal(pub.reaction,0)
 assert.equal(pub.body,'Updated');assert.equal(pub.signature,'');assert(!pub.mine&&!pub.author)
 await db.exec(`set role authenticated;set test.member='${host}'`)
 await assert.rejects(call('review_save',{...rev,id}))
+assert.deepEqual(await react(-1),{likes:1,dislikes:1,reaction:-1})
 const data=await call('collection',{accepting:false})
 const same=data.rows.filter(x=>x.category===3)
 assert.equal(same.length,2);assert.equal(same[0].participant,same[1].participant)

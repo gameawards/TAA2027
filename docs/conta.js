@@ -64,6 +64,7 @@ const conta=(()=>{
      const [row,host]=await Promise.all([run(db.from('taa_profiles').select('avatar').eq('member',id).maybeSingle()),run(db.rpc('taa_is_host'))]);
      return {avatar:row?.avatar??null,host};
    }
+   if(action==='react')return run(db.rpc('taa_react_2027',value));
    if(action==='nominations'){
      const {data,error}=await db.rpc('taa_nominations_2027',value);
      if(error)throw Error(error.code==='42501'?'403':error.message);
