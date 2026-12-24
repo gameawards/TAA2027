@@ -258,6 +258,17 @@
      if(token===reportGen)report.replaceChildren(el('p','Não foi possível conferir os dados.'),button('Recarregar apuração',()=>showReport(),'journal-secondary'));
    }
  }
+ // Wheel gestures can stay targeted at the page even after a card moves under the cursor.
+ window.addEventListener('wheel',e=>{
+   if(active!==2||board.hidden||feed.hidden||e.ctrlKey||!e.deltaY||e.defaultPrevented||!e.cancelable)return;
+   const card=document.elementFromPoint(e.clientX,e.clientY)?.closest('.review-card');
+   if(!card)return;
+   const body=card.querySelector('.review-scroll');
+   if(body.scrollHeight<=body.clientHeight+1)return;
+   e.preventDefault();
+   const unit=e.deltaMode===1?parseFloat(getComputedStyle(body.firstChild).lineHeight):e.deltaMode===2?body.clientHeight:1;
+   body.scrollTop+=e.deltaY*unit;
+ },{capture:true,passive:false});
  function reviewReader(scroll){
    const reader=el('div',null,'review-reader'),track=el('div',null,'review-track'),thumb=el('i');
    track.append(thumb);reader.append(scroll,track);
@@ -303,8 +314,10 @@
        const text=el('p',r.body,'journal-text'),controls=el('div',null,'journal-actions');
        const scroll=el('div',null,'review-scroll');
        scroll.tabIndex=0;scroll.setAttribute('aria-label','Review de '+r.game);
-       scroll.append(head,el('small',(r.signature||'Anônimo')+' · '+stamp(r)),text);
-       content.append(reviewReader(scroll));
+       const byline=el('small',(r.signature||'Anônimo')+' · '+stamp(r));
+       byline.title=byline.textContent;head.firstChild.title=r.game;
+       scroll.append(text);
+       content.append(head,byline,reviewReader(scroll));
        const reactions=el('div',null,'review-reactions');
        const buttons=[1,-1].map(value=>{
          const b=button('',async()=>{
