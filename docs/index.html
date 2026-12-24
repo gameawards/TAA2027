@@ -364,7 +364,8 @@ footer,.inside{max-width:1260px;margin:auto}
 /* The router focuses headings for screen readers. Keep interactive focus rings. */
 .nominees-content :is(h1,h2)[tabindex="-1"]:focus{outline:none}
 .nominees.category-page{--blue-edge:.58;--blue-mid:.29}
-.nominees.category-page::before{filter:url(#soft-lights) blur(7px) contrast(1.1) brightness(.22)}
+.nominees.category-page:has([data-view="indicados"]:not([hidden])){--award-blur:3px}
+.nominees.category-page::before{filter:url(#soft-lights) blur(var(--award-blur,7px)) contrast(1.1) brightness(.22)}
 .natal .sparks{display:none!important}
 .snowfall{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1200}
 .snow-cap{display:block;position:absolute;pointer-events:none;z-index:4;bottom:calc(100% - 3px);
