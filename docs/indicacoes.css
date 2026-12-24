@@ -23,7 +23,7 @@
 .journal-page .journal .journal-lead{margin-top:clamp(26px,3.5vh,36px)}
 .journal-page .journal .journal-dates{font-size:.96rem;color:#acc7cd;max-width:none;margin-top:2.2rem}
 .journal-bar,.journal-tabs,.journal-actions,.journal-foot{display:flex;align-items:center}
-.journal-bar{justify-content:space-between;gap:12px;flex-wrap:wrap;margin:clamp(1.6rem,4vh,3rem) 0 1.55rem;padding-bottom:12px;position:relative}
+.journal-bar{justify-content:space-between;gap:12px;flex-wrap:wrap;margin:clamp(2.8rem,6.5vh,4.5rem) 0 1.55rem;padding-bottom:12px;position:relative}
 .journal-bar::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,#f4ce8d 28%,#ffe2a5 50%,#f4ce8d 72%,transparent);pointer-events:none}
 .journal-tabs,.journal-actions{gap:clamp(12px,2vw,28px);flex-wrap:wrap}
 .journal button,.journal-dialog button:not(.panel-close){border:0;background:none;color:white;cursor:pointer;font:700 1rem/1.22 Gellix,Arial,sans-serif;transition:background-color .24s,color .24s,transform .28s,border-color .28s,box-shadow .28s}
@@ -31,6 +31,7 @@
 .journal-tabs button{font-size:clamp(1.02rem,1.17vw,1.18rem);padding:12px 0;text-transform:uppercase;position:relative}
 .journal-tabs button:is([aria-pressed=true],:focus-visible) .nav-label{--reveal:101%;--line-scale:1}
 @media(hover:hover){.journal-tabs button:hover .nav-label{--reveal:101%;--line-scale:1}}
+.journal-bar:has([data-view-board][aria-pressed=false]) .journal-count{display:none}
 .journal-info{font:600 1rem Gellix,Arial,sans-serif;color:#cce4e7;text-transform:none}
 .journal-grid,.journal-notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.3vw,22px)}
 .journal button.journal-card,.journal button.journal-memory{
@@ -110,7 +111,7 @@
 @media(max-width:760px){
  .journal{padding:36px 4% 60px}.journal .category-title{font-size:clamp(2rem,9vw,3rem)}
  .journal-page .journal p{font-size:1rem}
- .journal-bar{flex-direction:column-reverse;margin:1.25rem 0}
+ .journal-bar{flex-direction:column-reverse;margin:2.25rem 0 1.25rem}
  .journal-tabs{justify-content:center;gap:4px 14px}.journal-tabs button{font-size:clamp(.86rem,2.95vw,.98rem)}
  .journal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .journal-card svg{position:relative;inset:auto;width:34px}

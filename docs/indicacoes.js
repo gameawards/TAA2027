@@ -46,7 +46,7 @@
  'M24 3L42 10V24Q39 38 24 45Q9 38 6 24V10ZM24 10L32 22L24 35L16 22ZM24 10V35',
  'M24 13Q16 6 3 9V37Q17 34 24 41Q31 34 45 37V9Q32 6 24 13V41M9 17L18 19M9 24L18 26M30 19L39 17M30 26L39 24',
  'M24 42L5 23V12H10V7H19V12H24V17V12H29V7H38V12H43V23ZM11 18H16V13',
- 'M24 3L43 14V35L24 45L5 35V14ZM5 14L24 25L43 14M24 25V45M13 24V25M16 31V32M31 33V34M36 24V25M23 14H25',
+ 'M24 3L43 14V35L24 45L5 35V14ZM5 14L24 25L43 14M24 25V45M10 21V22M14.5 29V30M19 37V38M29 37V38M38 21V22M23 14H25',
  'M16 32C16 25 11 25 11 17A13 13 0 1 1 37 17C37 25 32 25 32 32ZM17 37H31M21 43H27M24 32V20L19 15M24 20L29 15',
  'M24 4L45 15L24 26L3 15ZM3 24L24 35L45 24M3 33L24 44L45 33',
  'M5 6H27V15H42V42H5ZM15 28H32M24 20V36',
@@ -105,6 +105,7 @@
      card.append(el('time',stamp(g)));wall.append(card);
    }
    if(!all.length)wall.append(el('p',guest?'Entre com o Discord para rever seus jogos.':'Suas indicações vão aparecer aqui, das mais recentes às mais antigas.'),button('Ver categorias',()=>selectTab(0),'journal-secondary'));
+   info.classList.toggle('journal-count',ready&&!guest);
    info.replaceChildren();
    if(guest)info.append(loginButton());
    else if(ready)info.textContent=all.length+' '+(all.length===1?'indicação':'indicações')+'  ·  '+awards2027.filter((_,i)=>entries(i).length).length+' de 16 categorias';
