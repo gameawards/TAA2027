@@ -62,7 +62,7 @@
    if(next===3&&tally.hidden)next=0;
    active=next;
    tabs.forEach((t,i)=>{t.setAttribute('aria-pressed',String(i===active));panes[i].hidden=i!==active});
-   board.querySelector('.journal-dates').hidden=next>1;
+   board.querySelector('.journal-dates').hidden=next!==0;
    board.querySelector('.journal-closed').hidden=accepting||next>1;
    if(next===2)showReviews();
    if(next===3)showReport();
