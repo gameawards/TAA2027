@@ -29,8 +29,7 @@
  }
  function decorateCard(card,i){
    card.style.setProperty('--starscape',sky(i,17+i%6));
-   card.style.setProperty('--sky-x',i*77+'px');
-   card.style.setProperty('--sky-y',i*43+'px');
+
    const orbits=el('span',null,'journal-orbits');orbits.setAttribute('aria-hidden','true');
    card.append(orbits);
    setupExploreHover(card);
@@ -69,6 +68,9 @@
      card.setAttribute('aria-label',name+' · '+games.length+' de 5');
 
      card.innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyphs[i]+'"/></svg>';
+     const gleam=card.querySelector('path').cloneNode();
+     gleam.classList.add('journal-gleam');
+     card.querySelector('svg').append(gleam);
      const title=heading(i);title.className='journal-cat';
      const dots=el('span',null,'journal-dots');
      for(let n=0;n<5;n++)dots.append(el('i',null,n<games.length?'filled':''));
