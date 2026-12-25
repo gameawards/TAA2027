@@ -102,8 +102,9 @@
    for(const {g,i,slot} of all){
      const card=button('',()=>openList(i,slot),'journal-memory');
      decorateCard(card,i+slot);backdrop(card,g.catalog);card.append(el('small',awards2027[i].name),el('strong',g.title));
-     if(g.memo)card.append(el('span',g.memo));
-     card.append(el('time',stamp(g)));wall.append(card);
+     const foot=el('span',null,'memory-foot');
+     foot.append(el('time',stamp(g)),el('span','Ver lembrança','memory-open'));
+     card.append(foot);wall.append(card);
    }
    if(!all.length)wall.append(el('p',guest?'Entre com o Discord para rever seus jogos.':'Suas indicações vão aparecer aqui, das mais recentes às mais antigas.'),button('Ver categorias',()=>selectTab(0),'journal-secondary'));
    info.classList.toggle('journal-count',ready&&!guest);
@@ -149,14 +150,14 @@
    ['1145350','Hades II',2025,'Supergiant Games'],
    ['1145360','Hades',2020,'Supergiant Games']
  ].map(([k,title,year,dev])=>({id:'demo:'+k,title,year,dev}));
- function art(g){
+ function art(g,large=false){
    if(!g)return '';
    if(g.id==='demo:sea')return './sea-of-sorrow.webp';
    if(samples.some(s=>s.id===g.id))return 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+g.id.slice(5)+'/header.jpg';
-   return /^[a-zA-Z0-9_]+$/.test(g.image||'')?'https://images.igdb.com/igdb/image/upload/t_cover_big/'+g.image+'.jpg':'';
+   return /^[a-zA-Z0-9_]+$/.test(g.image||'')?'https://images.igdb.com/igdb/image/upload/'+(large?'t_1080p':'t_cover_big_2x')+'/'+g.image+'.jpg':'';
  }
  function backdrop(node,g){
-   const src=art(g);
+   const src=art(g,!node.classList.contains('journal-memory'));
    node.classList.toggle('sea-demo',g?.id==='demo:sea');
    if(src&&node.classList.contains('journal-memory')&&(g.id==='demo:sea'||g.id.startsWith('igdb:'))){
      const layer=el('span',null,'memory-art');
@@ -184,7 +185,7 @@
      hide();selected=g;picked.hidden=!g;picked.replaceChildren();picked.classList.remove('has-game');
      if(g){
        input.value=g.title;backdrop(picked,g);
-       const src=art(g);
+       const src=art(g,true);
        if(g.id==='demo:sea')picked.append(el('div',null,'demo-cover'));
        else if(src){const img=el('img');img.alt='';img.src=src;img.onerror=()=>img.remove();picked.append(img)}
        const detail=el('div');
@@ -313,7 +314,20 @@
        }finally{writing=false;d.inert=false}
      }
    }
-   paint(selected);d.showModal();
+   const memory=entries(i)[selected];
+   if(selected>=0&&memory){
+     d.setAttribute('aria-label','Lembrança de '+memory.title);
+     const text=el('p',memory.memo||'Você ainda não escreveu uma lembrança para este jogo.','journal-text memory-text');
+     const tools=el('div',null,'journal-actions'),status=el('p',null,'journal-status');
+     status.role='status';
+     body.append(el('small',awards2027[i].name),el('h2',memory.title),el('time',stamp(memory)),text,status,tools);
+     if(accepting)tools.append(button(memory.memo?'Editar':'Adicionar lembrança',()=>{
+       d.setAttribute('aria-label',awards2027[i].name);paint(selected);
+       body.querySelector('textarea')?.focus();
+     },'journal-secondary'));
+     tools.append(button('Publicar review',()=>reviewForm(null,memory.title,memory.memo,memory.catalog&&{...memory.catalog,title:memory.title}),'journal-primary'));
+   }else paint();
+   d.showModal();
  }
  function downloadCSV(rows){
    // Keep one source line per nomination, including variants. Avoid spreadsheet formulas.
@@ -575,7 +589,7 @@
      if(!art(g)||cover||file.value)return;
      const valid=()=>version===pictureVersion&&d.open&&!writing;
      try{
-       const res=await fetch(art(g),{signal:AbortSignal.timeout(5000)});
+       const res=await fetch(art(g,true),{signal:AbortSignal.timeout(5000)});
        if(!res.ok)throw Error();
        await crop.load(await res.blob(),valid,true);
        if(valid()){auto=true;display()}

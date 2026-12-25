@@ -73,10 +73,33 @@
 }
 .journal-notes{grid-template-columns:repeat(3,minmax(0,1fr));text-transform:none}
 .journal-notes>p,.journal-notes>button.journal-secondary{grid-column:1/-1;justify-self:center}
-.journal button.journal-memory{overflow-wrap:anywhere;gap:12px;justify-content:flex-start}
+.journal button.journal-memory{
+ height:clamp(188px,13vw,206px);min-height:0;padding:clamp(16px,1.45vw,24px);
+ gap:10px;justify-content:flex-start;overflow-wrap:anywhere
+}
 .journal-memory small,.journal-dialog small{color:var(--nav-accent);text-transform:uppercase;letter-spacing:.06em;font:800 .84rem Gellix,Arial,sans-serif}
-.journal-memory strong{font:800 1.45rem/1.12 Gellix,Arial,sans-serif}
-.journal-memory span{font:400 1.17rem/1.38 "Baskerville Old Face",Georgia,serif;white-space:pre-line}
+.journal-memory small{
+ font-size:clamp(1.01rem,1.24vw,1.22rem);letter-spacing:.035em;line-height:1.14;
+ max-width:91%;text-wrap:balance;color:#ffdda2;text-shadow:none
+}
+@supports (background-clip:text){
+ .journal-memory small{background:var(--glitter);background-clip:text;color:transparent;filter:url(#award-gold) brightness(1.08)}
+}
+.journal-memory strong{
+ font:800 clamp(1.5rem,1.84vw,1.75rem)/1.08 Gellix,Arial,sans-serif;
+ display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:0
+}
+.memory-foot{margin-top:auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.9rem}
+.memory-open{color:#ffe0b1;font-weight:700}
+.memory-open::after{content:" ›";font-size:1.1em}
+.journal-memory:is(:hover,:focus-visible) .memory-open{color:white;text-decoration:underline;text-underline-offset:4px}
+.journal-dialog .memory-text{max-height:38svh;overflow:auto;overscroll-behavior:contain;scrollbar-color:#ffb472 #ffffff14;margin:20px 0;line-height:1.5}
+.journal-dialog:has(.memory-text) h2{overflow-wrap:anywhere;text-transform:none}
+.journal-dialog:has(.memory-text) time{color:#b8d5db;font:600 .95rem Gellix,Arial,sans-serif}
+@media(max-width:400px){
+ .journal button.journal-memory{height:198px;padding:15px;gap:8px}
+ .memory-foot,.journal .journal-memory time{font-size:.8rem}
+}
 .journal-memory time,.journal-saved time{font-size:.86rem;color:#accbd1;margin-top:auto}
 .journal-dialog.award-panel{width:min(94vw,650px);padding:1.65rem clamp(20px,4vw,42px) 2rem;text-align:left;text-transform:none;color-scheme:dark}
 .journal-dialog h2{font:400 clamp(2rem,3.4vw,2.85rem)/1.07 "Baskerville Old Face",Georgia,serif;text-transform:uppercase;margin:10px 16px 20px 0}
