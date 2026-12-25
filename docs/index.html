@@ -358,7 +358,7 @@ footer,.inside{max-width:1260px;margin:auto}
 }
 </style>
 <link rel="stylesheet" href="./categorias.css?v=55">
-<style>.category-title .gold-grain,.candidate-list .video-frame::before{filter:url(#award-gold)}</style>
+<style>.candidate-list[aria-busy="true"]{visibility:hidden}.category-title .gold-grain,.candidate-list .video-frame::before{filter:url(#award-gold)}</style>
 <link rel="stylesheet" href="./perfil.css?v=43">
 <style>
 /* The router focuses headings for screen readers. Keep interactive focus rings. */
@@ -755,7 +755,7 @@ footer,.inside{max-width:1260px;margin:auto}
 <div class="category-stage">
 <h1 tabindex="-1" aria-live="polite" class="category-title"></h1>
 <p>Veja os indicados de 2027</p>
-<ul class="candidate-list">
+<ul class="candidate-list" aria-busy="true">
 <li class="video-frame"><div class="asset-surface">
   <div class="nominee-cover pending"><img src="./interrogacao.webp" alt="" width="640" height="640" loading="lazy"></div>
   <div class="nominee-credit"><strong>A ser</strong> <span>anunciado</span></div>
@@ -1099,4 +1099,4 @@ function updateCountdown(now = new Date()) {
 updateCountdown();
 setInterval(updateCountdown, 60000);
 </script>
-<script src="./config.js"></script><script src="./conta.js?v=68"></script><script src="./janelas.js?v=35"></script><script src="./teste.js?v=26"></script><script src="./previa.js?v=69"></script><script src="./perfil.js?v=48"></script><script src="./indicacoes.js?v=68"></script></body></html>
+<script src="./config.js"></script><script src="./conta.js?v=68"></script><script src="./janelas.js?v=35"></script><script src="./teste.js?v=26"></script><script src="./previa.js?v=70"></script><script src="./perfil.js?v=48"></script><script src="./indicacoes.js?v=68"></script></body></html>

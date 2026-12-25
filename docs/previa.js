@@ -1,5 +1,7 @@
 (async()=>{
- if(conta.mode==='apuracao')return;
+ const list=stage.querySelector('.candidate-list');
+ const reveal=()=>list.removeAttribute('aria-busy');
+ if(conta.mode==='apuracao')return reveal();
  const test=conta.mode==='previa';
  const manage=(op,payload={})=>conta.request('editor',{op,payload});
  async function live(ids=null){
@@ -49,7 +51,7 @@
  catch(err){
    if(test)status.textContent=['401','403'].includes(err.message)?'Entre com a conta mestra para acessar a prévia.':'Falha ao carregar a prévia. Recarregue a página.';
    else count.textContent='Não foi possível consultar a votação. Atualize a página.';
-   return;
+   return reveal();
  }
  if(test)readStream().catch(()=>{});
  if(!test){
@@ -66,7 +68,7 @@
    }
    document.addEventListener('visibilitychange',refresh);
    setInterval(refresh,60000);
-   if(data.published==null)return;
+   if(data.published==null)return reveal();
    const home=document.querySelector('.explore-card[popovertarget="aviso-votar"]');
    home.removeAttribute('popovertarget');
    home.querySelector('.explore-kicker').textContent=data.opened?'Votação aberta':'Votação encerrada';
@@ -77,7 +79,7 @@
    try{votes=await manage('votes',{test});guest=false}
    catch(err){if(!test&&err.message==='401')guest=true;else throw err}
  }
- try{await readVotes()}catch{status.textContent='Não foi possível consultar seus votos. Recarregue a página.';return}
+ try{await readVotes()}catch{status.textContent='Não foi possível consultar seus votos. Recarregue a página.';return reveal()}
  const frames=[...document.querySelectorAll('#hosts .host-frame')].map(svg=>{
    const frame=node('figure',null,'host-frame');
    svg.replaceWith(frame);svg.classList.remove('host-frame');
@@ -119,7 +121,6 @@
  }
  assign();
  [...directory.children].forEach(link=>link.append(node('small','','draft-total')));
- const list=stage.querySelector('.candidate-list');
  // Use the same size for every title and reserve space for the studio.
  function fitTitles(){
    const titles=[...list.querySelectorAll('.nominee-cover:not(.pending) + .nominee-credit strong:not([data-manual])')];
@@ -198,7 +199,7 @@
  }catch{}
  function adjust(){
    const v=Number(slider.value);
-   if(player)player.volume=v/100;
+   if(player&&v)fade(player,v/100,60);
    if(v)previous=v;
    volume.dataset.level=!v?'mute':v<35?'low':'on';
    slider.style.setProperty('--filled',v+'%');
@@ -206,12 +207,31 @@
    toggle.title=v?'Silenciar':'Ativar som';
    toggle.setAttribute('aria-label',toggle.title);
    try{localStorage.setItem('taa-volume-v2',slider.value)}catch{}
-   if(!v)stopTrack();
+   if(!v)silence();
+ }
+ const fades=new Map();
+ function fade(audio,to,duration){
+   cancelAnimationFrame(fades.get(audio));
+   const from=audio.volume,start=performance.now();
+   function step(now){
+     const t=Math.max(0,Math.min(1,(now-start)/duration));
+     audio.volume=from+(to-from)*t*t*(3-2*t);
+     if(t<1){fades.set(audio,requestAnimationFrame(step));return}
+     fades.delete(audio);
+     if(!to)audio.pause();
+   }
+   step(start);
  }
  function stopTrack(){
    serial++;target=null;
-   player?.pause();
+   if(player)fade(player,0,160);
    player=null;
+ }
+ function silence(){
+   serial++;target=null;player=null;
+   for(const frame of fades.values())cancelAnimationFrame(frame);
+   fades.clear();
+   for(const {audio} of tracks.values()){audio.volume=0;audio.pause()}
  }
  adjust();
  slider.oninput=adjust;
@@ -235,13 +255,17 @@
        const url=await conta.soundtrack(name);
        if(token!==serial)return;
        const audio=new Audio(url);
+       audio.volume=0;
        if(entry&&!entry.audio.ended)audio.currentTime=entry.audio.currentTime;
        entry={audio,expires:Date.now()+3300000};
        tracks.set(name,entry);
      }
      player=entry.audio;
-     player.volume=Number(slider.value)/100;
-     await player.play();
+     const audio=player;
+     if(audio.paused)audio.volume=0;
+     cancelAnimationFrame(fades.get(audio));
+     await audio.play();
+     if(token===serial)fade(audio,Number(slider.value)/100,120);
    }catch(e){
      if(token!==serial)return;
      stopTrack();tracks.delete(name);
@@ -250,14 +274,17 @@
  }
  cards.forEach((card,i)=>{
    card.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')listen(card,i)});
-   card.addEventListener('pointerleave',()=>{if(target===card)stopTrack()});
+   card.addEventListener('pointerleave',()=>{if(!dialog.open&&target===card)stopTrack()});
    card.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))listen(card,i)});
-   card.addEventListener('focusout',()=>{if(target===card)stopTrack()});
-   card.addEventListener('click',stopTrack,true);
+   card.addEventListener('focusout',()=>{if(!dialog.open&&target===card)stopTrack()});
+
  });
- window.addEventListener('pagehide',stopTrack);
- window.addEventListener('blur',stopTrack);
- document.addEventListener('visibilitychange',stopTrack);
+ dialog.addEventListener('close',()=>{
+   if(!dialog.open&&target&&!target.matches(':hover')&&!target.querySelector(':focus-visible'))stopTrack();
+ });
+ window.addEventListener('pagehide',silence);
+ window.addEventListener('blur',silence);
+ document.addEventListener('visibilitychange',silence);
 
  function draw(){
    stopTrack();
@@ -283,8 +310,16 @@
      const selected=!!game&&game.id===choice;
      const cover=card.querySelector('.nominee-cover');
      cover.classList.toggle('pending',!game);
-     const img=cover.querySelector('img');
-     img.src=covers.get(game?.art)||'./interrogacao.webp';
+     // Never expose a placeholder or the previous game's bitmap while a cover loads.
+     const art=game?.art||'';
+     if((cover.dataset.art||'')!==art){
+       cover.dataset.art=art;
+       const img=document.createElement('img');
+       img.alt='';
+       if(!game)img.src='./interrogacao.webp';
+       else if(covers.has(art))img.src=covers.get(art);
+       cover.replaceChildren(img);
+     }
      const title=card.querySelector('strong'),studio=card.querySelector('.nominee-credit span');
      title.textContent=game?.title||'A ser';studio.textContent=game?.studio||'anunciado';
      title.toggleAttribute('data-manual',!!game?.size);
@@ -300,8 +335,12 @@
      btn.setAttribute('aria-label',action+' · '+(game?.title||''));
      btn.textContent=action;
    });
+   reveal();
    images([...current.values()]).then(cache=>{
-     if(stamp===generation)current.forEach((g,pos)=>cards[pos-1].querySelector('.nominee-cover img').src=cache.get(g.art));
+     if(stamp===generation)current.forEach((g,pos)=>{
+       const img=cards[pos-1].querySelector('.nominee-cover img');
+       if(!img.hasAttribute('src'))img.src=cache.get(g.art);
+     });
    }).catch(()=>notify('Falha ao carregar as capas. Atualize para tentar novamente.'));
    fitTitles();
  }
@@ -319,6 +358,7 @@
      heading.classList.toggle('long-category',Array.from(heading.firstChild.children).some(line=>line.textContent.length>9));
      preview.replaceChildren(card.querySelector('.asset-surface').cloneNode(true));
      if(!game.size)preview.querySelector('strong').style.fontSize=list.style.getPropertyValue('--game-size');
+     listen(card,i);
      dialog.showModal();
    };
  });
