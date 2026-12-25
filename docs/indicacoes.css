@@ -233,3 +233,22 @@
 .game-picked.sea-demo,.journal-dialog .journal-saved button.sea-demo,.journal button.journal-memory.sea-demo{background-size:116% auto;background-position:55% 36%}
 .game-picked .demo-cover{flex:0 0 74px;height:94px;background:var(--game-art) 44% 50%/116% auto;box-shadow:0 2px 12px #00151b88}
 @media(max-width:500px){.game-picked .demo-cover{flex-basis:53px;height:69px}}
+
+/* Preserve portrait artwork at the right of a landscape memory card. */
+.journal button.journal-memory.has-game:has(.memory-art){
+ background:linear-gradient(110deg,#092631f5,#0a2831aa),#071b23;
+ text-shadow:0 1px 5px #001013
+}
+.journal-memory .memory-art{
+ position:absolute;inset:0;pointer-events:none;z-index:-3;overflow:hidden;
+ mask-image:linear-gradient(to bottom,#000 0%,#000 min(64%,198px),transparent min(100%,310px))
+}
+.journal-memory .memory-art::before{
+ content:"";position:absolute;right:0;top:0;height:min(100%,310px);aspect-ratio:3/4;
+ background:var(--game-art) center/contain no-repeat;opacity:.63;
+ mask-image:linear-gradient(90deg,transparent,#000 60%)
+}
+.journal-memory.sea-demo .memory-art::before{
+ aspect-ratio: .74;background-position:43% 48%;background-size:116% auto
+}
+.journal-memory:has(.memory-art) strong{max-width:78%}

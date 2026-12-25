@@ -158,9 +158,18 @@
  function backdrop(node,g){
    const src=art(g);
    node.classList.toggle('sea-demo',g?.id==='demo:sea');
+   if(src&&node.classList.contains('journal-memory')&&(g.id==='demo:sea'||g.id.startsWith('igdb:'))){
+     const layer=el('span',null,'memory-art');
+     layer.setAttribute('aria-hidden','true');node.append(layer);
+   }
    if(src){node.classList.add('has-game');node.style.setProperty('--game-art','url("'+src+'")')}
  }
- let searchId=0,demoUntil=0;
+ let searchId=0,demoUntil=0,nextLookup=0;
+ const gameCache=new Map();
+ function matchGames(games,q){
+   const words=q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+   return games.filter(g=>words.length&&words.every(w=>g.title.toLowerCase().includes(w)));
+ }
  function gameField(input,initial,change=()=>{}){
    const holder=input.parentNode,box=el('div',null,'game-options'),picked=el('div',null,'game-picked'),hint=el('div',null,'game-hint');
    holder.after(box,hint,picked);
@@ -191,16 +200,15 @@
      if(selected)choose(null);else hide();
      const q=input.value.trim(),seq=sequence;
      if(q.length<3)return;
-     timer=setTimeout(async()=>{
-       let result;
-       try{result=Date.now()<demoUntil?{demo:true}:await conta.request('catalog',q)}
-       catch{result={demo:true,failed:true}}
-       if(seq!==sequence||!input.isConnected||input!==document.activeElement)return;
-       if(result.demo&&!result.failed)demoUntil=Date.now()+60000;
-       const words=q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-       const games=result.demo?samples.filter(g=>words.length&&words.every(w=>g.title.toLowerCase().includes(w))):result.games;
+     const key=q.toLowerCase();
+     const cached=gameCache.get(key);
+     const current=()=>seq===sequence&&input.isConnected&&input===document.activeElement;
+     function show(games,demo=false){
+       if(!current())return;
+       box.replaceChildren();box.hidden=true;hint.textContent='';
+       index=-1;input.removeAttribute('aria-activedescendant');input.setAttribute('aria-expanded','false');
        if(!games?.length){
-         hint.textContent=(result.demo?'Catálogo de teste limitado. ':'')+'Você pode usar o nome digitado.';
+         hint.textContent=(demo?'Catálogo de teste limitado. ':'')+'Você pode usar o nome digitado.';
          return;
        }
        games.slice(0,5).forEach((g,i)=>{
@@ -210,7 +218,30 @@
          row.onmousedown=e=>e.preventDefault();box.append(row);
        });
        box.hidden=false;input.setAttribute('aria-expanded','true');
-     },350);
+     }
+     if(Date.now()<demoUntil){show(matchGames(samples,q),true);return}
+     if(cached&&cached.until>Date.now()){show(cached.games);return}
+     // Keep matching results available while a longer query is in flight.
+     const recent=[...gameCache.values()].reverse().find(r=>r.until>Date.now()&&key.startsWith(r.key));
+     const partial=recent?matchGames(recent.games,q):[];
+     if(partial.length)show(partial);
+     timer=setTimeout(async()=>{
+       if(!current())return;
+       nextLookup=Date.now()+285;
+       try{
+         const result=await conta.request('catalog',q);
+         if(result.demo){
+           demoUntil=Date.now()+30000;
+           show(matchGames(samples,q),true);
+         }else{
+           if(gameCache.size>=60)gameCache.delete(gameCache.keys().next().value);
+           gameCache.set(key,{key,games:result.games,until:Date.now()+300000});
+           if(index<0)show(result.games);
+         }
+       }catch{
+         if(current()&&!partial.length)show(matchGames(samples,q),true);
+       }
+     },Math.max(135,nextLookup-Date.now()));
    });
    input.addEventListener('blur',()=>setTimeout(()=>{if(!box.contains(document.activeElement)&&document.activeElement!==input)hide()},180));
    input.addEventListener('keydown',e=>{
