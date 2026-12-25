@@ -26,6 +26,16 @@
    const url=(await live()).stream||'';
    setStream(url);return url;
  }
+ function applyCrop(img,crop){
+   const {x,y,w,h}=crop||{};
+   if(!(w>0&&h>0&&Number.isFinite(x)&&Number.isFinite(y))){
+     img.style.removeProperty('object-fit');
+     img.style.removeProperty('transform');
+     return;
+   }
+   img.style.objectFit='fill';
+   img.style.transform='scale('+(1/w)+','+(1/h)+') translate('+((.5-x)*100)+'%,'+((.5-y)*100)+'%)';
+ }
  const covers=new Map();
  async function images(items){
    const ids=[...new Set(items.filter(Boolean).map(g=>g.art).filter(id=>id&&!covers.has(id)))];
@@ -189,6 +199,16 @@
    <input aria-label="Volume da trilha sonora" type="range" min="0" max="100" value="40">`;
  const [toggle,slider]=volume.children;
  const tracks=new Map();
+ let blocked=null;
+ function retrySound(e){
+   if(!blocked||!e.isTrusted||volume.contains(e.target)||document.hidden)return;
+   const retry=blocked;
+   blocked=null;
+   retry();
+ }
+ for(const event of ['click','keydown','touchend','pointerdown']){
+   document.addEventListener(event,retrySound,{capture:true,passive:true});
+ }
  let target=null,player=null,serial=0,previous=40;
  try{
    const saved=localStorage.getItem('taa-track-volume');
@@ -223,12 +243,12 @@
    step(start);
  }
  function stopTrack(){
-   serial++;target=null;
+   serial++;target=null;blocked=null;
    if(player)fade(player,0,160);
    player=null;
  }
  function silence(){
-   serial++;target=null;player=null;
+   serial++;target=null;blocked=null;player=null;
    for(const frame of fades.values())cancelAnimationFrame(frame);
    fades.clear();
    for(const {audio} of tracks.values()){audio.volume=0;audio.pause()}
@@ -255,6 +275,7 @@
        const url=await conta.soundtrack(name);
        if(token!==serial)return;
        const audio=new Audio(url);
+       audio.loop=true;
        audio.volume=0;
        if(entry&&!entry.audio.ended)audio.currentTime=entry.audio.currentTime;
        entry={audio,expires:Date.now()+3300000};
@@ -268,8 +289,13 @@
      if(token===serial)fade(audio,Number(slider.value)/100,120);
    }catch(e){
      if(token!==serial)return;
+     if(e.name==='NotAllowedError'){
+       // Keep the loaded element, so the gesture can call play() synchronously.
+       blocked=()=>{target=null;player=null;listen(card,i)};
+       return;
+     }
      stopTrack();tracks.delete(name);
-     notify(e.name==='NotAllowedError'?'Clique na página e volte ao cartão para ouvir.':'Não foi possível tocar esta faixa.');
+     notify('Não foi possível tocar esta faixa.');
    }
  }
  cards.forEach((card,i)=>{
@@ -304,7 +330,6 @@
    if(lastAward<0)return;
    const current=byAward[lastAward];
    const choice=valid.find(v=>v.category===lastAward)?.game;
-   stage.querySelector('p').textContent=!current.size?'Aguardando nomeados':test?'Escolha seu voto de teste':!data.opened?'Votação encerrada':guest?'Entre com Discord para votar':'Escolha seu voto';
    cards.forEach((card,i)=>{
      const game=current.get(i+1);
      const selected=!!game&&game.id===choice;
@@ -318,6 +343,7 @@
        img.alt='';
        if(!game)img.src='./interrogacao.webp';
        else if(covers.has(art))img.src=covers.get(art);
+       applyCrop(img,game?.crop);
        cover.replaceChildren(img);
      }
      const title=card.querySelector('strong'),studio=card.querySelector('.nominee-credit span');
@@ -379,8 +405,8 @@
  draw();
  if(test){
    try{
-     const {editor}=await import('./editor.js?v=68');
-     editor({data,manage,images,readStream,setStream,update:async next=>{
+     const {editor}=await import('./editor.js?v=71');
+     editor({applyCrop,data,manage,images,readStream,setStream,update:async next=>{
        data=next;assign();showHosts();await readVotes();draw();
      }});
    }catch(err){console.error(err);notify('Não foi possível abrir o editor. Recarregue a página.')}

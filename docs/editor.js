@@ -33,12 +33,18 @@ function webp(canvas,max){
 }
 async function crop(source,previous,commit,host){
  const local=source instanceof File;
- if(local&&(!/^image\/(png|jpe?g|webp|avif)$/i.test(source.type)||source.size>32*1024*1024))
+ const gif=local?source.type==='image/gif':source.startsWith('data:image/gif;');
+ if(gif&&(host||source.size>3*1024*1024))throw Error(host?'Use uma foto estática para a equipe.':'Escolha um GIF de até 3 MB.');
+ if(local&&!gif&&(!/^image\/(png|jpe?g|webp|avif)$/i.test(source.type)||source.size>32*1024*1024))
    throw Error('Escolha um arquivo JPG, PNG, WebP ou AVIF de até 32 MB.');
- const url=local?URL.createObjectURL(source):source;
+ const url=local&&gif?await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);
+   reader.readAsDataURL(source);
+ }):local?URL.createObjectURL(source):source;
  const img=new Image();
  try{img.src=url;await img.decode()}catch{throw Error('Não foi possível abrir a imagem.')}
- finally{if(local)URL.revokeObjectURL(url)}
+ finally{if(local&&!gif)URL.revokeObjectURL(url)}
  const d=modal(host?'Recortar foto da equipe':'Recortar capa','studio-crop');
  const canvas=el('canvas');canvas.width=1008;canvas.height=host?1008:900;
  const ctx=canvas.getContext('2d');
@@ -80,6 +86,10 @@ async function crop(source,previous,commit,host){
  const row=el('div',null,'studio-row'),error=el('p');
  const apply=button('Aplicar recorte',()=>{
    try{
+     if(gif){
+       commit({file:{cover:url},crop:{x,y,z:+zoom.value,w:sw/img.naturalWidth,h:sh/img.naturalHeight}});
+       d.close();return;
+     }
      const clean=el('canvas');clean.width=canvas.width;clean.height=canvas.height;
      const output=clean.getContext('2d');output.imageSmoothingQuality='high';
      output.drawImage(img,x*img.naturalWidth-sw/2,y*img.naturalHeight-sh/2,sw,sh,0,0,clean.width,clean.height);
@@ -100,7 +110,7 @@ async function crop(source,previous,commit,host){
  draw();d.showModal();
 }
 
-export function editor({data,manage,images,readStream,setStream,update}){
+export function editor({applyCrop,data,manage,images,readStream,setStream,update}){
  const open=button('Editar nomeados',show,'studio-open');
  document.body.append(open);
  const root=el('dialog',null,'studio-modal studio');
@@ -169,6 +179,8 @@ export function editor({data,manage,images,readStream,setStream,update}){
    const host=i===16;
    cat=i;pos=0;dirty=false;items=structuredClone(data.doc[i]||(host?[null,null]:empty()));
    root.classList.toggle('editing-hosts',host);
+   file.accept='image/png,image/jpeg,image/webp,image/avif'+(host?'':',image/gif');
+   q('.studio-drop small').textContent=host?'Solte a foto aqui ou clique para escolher':'Solte uma imagem ou um GIF (GIF até 3 MB)';
    titles.parentElement.firstChild.nodeValue=host?'Nome':'Nome do jogo';
    titles.placeholder=host?'Nome':'Nome do jogo';
    studio.parentElement.firstChild.nodeValue=host?'Função':'Desenvolvedora';
@@ -217,6 +229,7 @@ export function editor({data,manage,images,readStream,setStream,update}){
    [...grid.children].forEach((b,i)=>{
      const g=items[i],src=g?.file?.cover||cache.get(g?.art);
      const img=b.querySelector('img'),title=b.querySelector('strong'),dev=b.querySelector('.nominee-credit span');
+     applyCrop(img,g?.crop);
      img.hidden=!src;if(src&&img.getAttribute('src')!==src)img.src=src;
      b.querySelector('b').hidden=!!src;
      b.setAttribute('aria-pressed',String(pos===i));
@@ -287,7 +300,7 @@ export function editor({data,manage,images,readStream,setStream,update}){
    busy=true;root.inert=true;
    try{
      const g=items[pos];
-     const source=f||g.file?.original||await manage('original',{id:g.art});
+     const source=f||g.file?.original||g.file?.cover||await manage('original',{id:g.art});
      root.inert=false;
      await crop(source,f?null:g.crop,patch=>{Object.assign(edit(),patch);change();render()},cat===16);
    }catch(e){say(e.message.includes(' ')?e.message:explain(e),true)}

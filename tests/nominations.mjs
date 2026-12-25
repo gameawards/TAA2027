@@ -93,3 +93,12 @@ await manage('publish',{...draft,token:await manage('arm',draft),confirm:'PUBLIC
 await db.exec('set role anon')
 assert.equal(await visible(),1)
 console.log('SOUNDTRACK PASS')
+await db.exec("set role authenticated;set test.member='"+host+"'")
+const gif='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
+const crop={x:.5,y:.5,z:1,w:1,h:.89}
+const animated=await manage('save',{...await manage('draft'),category:0,items:[{title:'Game',studio:'Studio',file:{cover:gif},crop},null,null,null,null]})
+const art=animated.doc[0][0].art
+assert.deepEqual(animated.doc[0][0].crop,crop)
+assert.equal(await manage('original',{id:art}),gif)
+assert.equal((await manage('covers',{ids:[art]}))[art],gif)
+console.log('GIF PASS')
