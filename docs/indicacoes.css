@@ -203,3 +203,33 @@
 }
 .report-scroll tbody tr,.results tbody tr{background-image:linear-gradient(90deg,transparent,var(--nav-accent,#ff995e),transparent);background-position:bottom;background-size:100% 1px;background-repeat:no-repeat}
 .report-scroll td,.results td{border-bottom-color:transparent}
+
+/* Catálogo de jogos */
+.game-options{max-height:15rem;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid #426874;background:#06191ef7;margin-top:4px}
+.journal-dialog .game-options button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;text-align:left;padding:12px 14px;line-height:1.3}
+.game-options button+button{border-top:1px solid #b8dce31a}
+.game-options time{color:#a8c9d1;font-size:.88rem}
+.journal-dialog .game-options button:is(:hover,[aria-selected=true]){color:var(--nav-accent);background:#16424c}
+.game-hint:not(:empty){font:500 .92rem/1.35 Gellix,Arial,sans-serif;margin-top:8px;color:#bcd4db}
+.game-picked:not([hidden]){display:flex;position:relative;align-items:center;gap:16px;padding:12px 36px 12px 14px;margin-top:12px;border:1px solid #92ced43b;background-color:#0b2b32;overflow:hidden}
+.game-picked.has-game,.journal-dialog .journal-saved button.has-game,.journal button.journal-memory.has-game{
+ background-image:linear-gradient(105deg,#03151afc 6%,#051a21dc 48%,#07191d78),linear-gradient(0deg,#03161bde,transparent 85%),var(--game-art);
+ background-size:cover;background-position:center 36%
+}
+.journal button.journal-memory.has-game{background-image:linear-gradient(165deg,#02151a96,#06181ee6 52%,#06171bf7),var(--game-art)}
+.journal-dialog .journal-saved button.has-game{padding-inline:12px}
+.game-picked img{width:74px;height:94px;object-fit:cover;object-position:center;box-shadow:0 2px 12px #00151b88}
+.game-picked div{display:grid;gap:4px;overflow-wrap:anywhere}
+.game-picked strong{font:800 1.33rem/1.1 Gellix,Arial,sans-serif}
+.game-picked span{font:400 1.09rem/1.2 "Baskerville Old Face",Georgia,serif;color:#def0f1}
+.journal-dialog .game-picked button{position:absolute;right:3px;top:3px;width:32px;height:32px;font-size:1.5rem;background:#05191bc9}
+.journal-dialog .game-picked button:hover{color:var(--nav-accent)}
+@media(max-width:500px){
+ .game-picked:not([hidden]){gap:10px;padding-left:9px}
+ .game-picked img{width:53px;height:73px}
+ .game-picked strong{font-size:1.08rem}
+ .game-picked small{font-size:.7rem}
+}
+.game-picked.sea-demo,.journal-dialog .journal-saved button.sea-demo,.journal button.journal-memory.sea-demo{background-size:116% auto;background-position:55% 36%}
+.game-picked .demo-cover{flex:0 0 74px;height:94px;background:var(--game-art) 44% 50%/116% auto;box-shadow:0 2px 12px #00151b88}
+@media(max-width:500px){.game-picked .demo-cover{flex-basis:53px;height:69px}}

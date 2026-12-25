@@ -101,7 +101,7 @@
    all.sort((a,b)=>b.g.added.localeCompare(a.g.added));
    for(const {g,i,slot} of all){
      const card=button('',()=>openList(i,slot),'journal-memory');
-     decorateCard(card,i+slot);card.append(el('small',awards2027[i].name),el('strong',g.title));
+     decorateCard(card,i+slot);backdrop(card,g.catalog);card.append(el('small',awards2027[i].name),el('strong',g.title));
      if(g.memo)card.append(el('span',g.memo));
      card.append(el('time',stamp(g)));wall.append(card);
    }
@@ -141,6 +141,92 @@
    d.onclose=()=>{d.remove();if(dialog===d)dialog=null};
    return d;
  }
+ const samples=[
+   ['sea','Hollow Knight: Silksong – Sea of Sorrow',null,'Team Cherry'],
+   ['1030300','Hollow Knight: Silksong',2025,'Team Cherry'],
+   ['367520','Hollow Knight',2017,'Team Cherry'],
+   ['553420','TUNIC',2022,'Isometricorp Games'],
+   ['1145350','Hades II',2025,'Supergiant Games'],
+   ['1145360','Hades',2020,'Supergiant Games']
+ ].map(([k,title,year,dev])=>({id:'demo:'+k,title,year,dev}));
+ function art(g){
+   if(!g)return '';
+   if(g.id==='demo:sea')return './sea-of-sorrow.webp';
+   if(samples.some(s=>s.id===g.id))return 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+g.id.slice(5)+'/header.jpg';
+   return /^[a-zA-Z0-9_]+$/.test(g.image||'')?'https://images.igdb.com/igdb/image/upload/t_cover_big/'+g.image+'.jpg':'';
+ }
+ function backdrop(node,g){
+   const src=art(g);
+   node.classList.toggle('sea-demo',g?.id==='demo:sea');
+   if(src){node.classList.add('has-game');node.style.setProperty('--game-art','url("'+src+'")')}
+ }
+ let searchId=0,demoUntil=0;
+ function gameField(input,initial,change=()=>{}){
+   const holder=input.parentNode,box=el('div',null,'game-options'),picked=el('div',null,'game-picked'),hint=el('div',null,'game-hint');
+   holder.after(box,hint,picked);
+   hint.role='status';box.id='suggestions-'+(++searchId);box.role='listbox';
+   input.autocomplete='off';input.setAttribute('role','combobox');input.setAttribute('aria-controls',box.id);input.setAttribute('aria-autocomplete','list');
+   let selected=null,timer,sequence=0,index=-1;
+   function hide(){
+     clearTimeout(timer);sequence++;index=-1;box.hidden=true;box.replaceChildren();hint.textContent='';
+     input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');
+   }
+   function choose(g){
+     hide();selected=g;picked.hidden=!g;picked.replaceChildren();picked.classList.remove('has-game');
+     if(g){
+       input.value=g.title;backdrop(picked,g);
+       const src=art(g);
+       if(g.id==='demo:sea')picked.append(el('div',null,'demo-cover'));
+       else if(src){const img=el('img');img.alt='';img.src=src;img.onerror=()=>img.remove();picked.append(img)}
+       const detail=el('div');
+       detail.append(el('small',g.id.startsWith('demo:')?'Catálogo de teste':'IGDB'),el('strong',g.title),el('span',[g.dev,g.year||'Ano a confirmar'].filter(Boolean).join(' · ')));
+       const reset=button('×',()=>{input.value='';choose(null);input.focus()});
+       reset.setAttribute('aria-label','Limpar jogo');
+       picked.append(detail,reset);
+     }
+     change(g);
+   }
+   choose(initial||null);
+   input.addEventListener('input',()=>{
+     if(selected)choose(null);else hide();
+     const q=input.value.trim(),seq=sequence;
+     if(q.length<3)return;
+     timer=setTimeout(async()=>{
+       let result;
+       try{result=Date.now()<demoUntil?{demo:true}:await conta.request('catalog',q)}
+       catch{result={demo:true,failed:true}}
+       if(seq!==sequence||!input.isConnected||input!==document.activeElement)return;
+       if(result.demo&&!result.failed)demoUntil=Date.now()+60000;
+       const words=q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+       const games=result.demo?samples.filter(g=>words.length&&words.every(w=>g.title.toLowerCase().includes(w))):result.games;
+       if(!games?.length){
+         hint.textContent=(result.demo?'Catálogo de teste limitado. ':'')+'Você pode usar o nome digitado.';
+         return;
+       }
+       games.slice(0,5).forEach((g,i)=>{
+         const row=button('',()=>choose(g));
+         row.tabIndex=-1;row.role='option';row.id=box.id+'-'+i;
+         row.append(el('span',g.title),el('time',g.year||'—'));
+         row.onmousedown=e=>e.preventDefault();box.append(row);
+       });
+       box.hidden=false;input.setAttribute('aria-expanded','true');
+     },350);
+   });
+   input.addEventListener('blur',()=>setTimeout(()=>{if(!box.contains(document.activeElement)&&document.activeElement!==input)hide()},180));
+   input.addEventListener('keydown',e=>{
+     if(box.hidden)return;
+     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hide();return}
+     if(e.key==='Enter'&&index>=0){e.preventDefault();box.children[index].click();return}
+     if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+     e.preventDefault();
+     const n=box.children.length;
+     index=e.key==='ArrowDown'?(index+1)%n:(index<=0?n-1:index-1);
+     [...box.children].forEach((r,i)=>r.setAttribute('aria-selected',i===index?'true':'false'));
+     input.setAttribute('aria-activedescendant',box.children[index].id);
+     box.children[index].scrollIntoView({block:'nearest'});
+   });
+   return ()=>selected;
+ }
  function openList(i,selected=-1){
    if(dialog||loading)return;
    const d=popup(awards2027[i].name),body=el('div');
@@ -159,11 +245,11 @@
      games.forEach((g,k)=>{
        const row=button('',()=>paint(k));
        row.append(el('strong',g.title),el('time',stamp(g)),el('span',accepting?'Editar':'Ler'));
-       row.setAttribute('aria-pressed',String(k===slot));list.append(row);
+       backdrop(row,g.catalog);row.setAttribute('aria-pressed',String(k===slot));list.append(row);
      });
      body.append(list);
      if(!accepting){
-       if(item)body.append(el('p',item.memo||'Sem lembrança escrita.','journal-text'),button('Publicar review',()=>reviewForm(null,item.title,item.memo),'journal-secondary'),status);
+       if(item)body.append(el('p',item.memo||'Sem lembrança escrita.','journal-text'),button('Publicar review',()=>reviewForm(null,item.title,item.memo,item.catalog&&{...item.catalog,title:item.title}),'journal-secondary'),status);
        body.append(el('p','Indicações encerradas.'));
        return;
      }
@@ -176,7 +262,8 @@
      save.type='submit';
      if(item)actions.append(button('Remover',()=>{if(confirm('Remover “'+item.title+'” e sua lembrança desta categoria?'))write('remove')},'journal-remove'),button('Voltar',()=>paint(),'journal-secondary'));
      actions.append(save);form.append(label,note,actions);body.append(form,status);
-     const compose=button('Publicar review',()=>reviewForm(null,input.value.trim(),memo.value),'journal-secondary');
+     const chosen=gameField(input,item?.catalog&&{...item.catalog,title:item.title});
+     const compose=button('Publicar review',()=>reviewForm(null,input.value.trim(),memo.value,chosen()),'journal-secondary');
      const share=el('div',null,'journal-share');
      share.append(el('span','Quer escrever uma opinião pública?'),compose);
      body.append(share);
@@ -187,7 +274,7 @@
        if(action!=='remove'&&!title){status.textContent='Digite o nome do jogo.';input.focus();return}
        writing=true;d.inert=true;status.textContent='Salvando…';
        try{
-         sync(await api(action,{category:i,slot,title,memo:memo.value.trim(),version:lists[i]?.version}));
+         sync(await api(action,{category:i,slot,title,catalog:chosen(),memo:memo.value.trim(),version:lists[i]?.version}));
          paint(-1,action==='remove'?'Indicação removida.':'Indicação salva.');
        }catch(e){
          status.textContent=({closed:'Indicações encerradas. Atualize a página.',duplicate:'Você já indicou esse jogo nesta categoria.',stale:'O quadro mudou em outra aba. Feche e reabra a categoria.',full:'Esta categoria já tem cinco jogos.',invalid:'Confira o título e a lembrança.','401':'Sua sessão expirou. Entre novamente.'})[e.message]||'Não foi possível salvar. Tente novamente.';
@@ -204,8 +291,8 @@
      if(/^[\s\uFEFF]*[=+@\-＝＋＠－]/u.test(text))text="'"+text;
      return '"'+text.replaceAll('"','""')+'"';
    };
-   const records=[['Categoria','Jogo informado','Participante na categoria'],...rows.map(r=>[
-     awards2027[r.category].name,r.game,'C'+(r.category+1)+'-P'+r.participant
+   const records=[['Categoria','Jogo informado','Participante na categoria','ID do catálogo'],...rows.map(r=>[
+     awards2027[r.category].name,r.game,'C'+(r.category+1)+'-P'+r.participant,r.catalog_id||''
    ])];
    const csv=records.map(r=>r.map(cell).join(';')).join('\r\n');
    const a=el('a');
@@ -395,11 +482,13 @@
      e.preventDefault();x+=e.key==='ArrowLeft'?-14:e.key==='ArrowRight'?14:0;
      y+=e.key==='ArrowUp'?-14:e.key==='ArrowDown'?14:0;paint();
    };
-   async function load(file){
+   async function load(file,valid=()=>true,automatic=false){
      if(!/^image\/(jpeg|png|webp|avif)$/.test(file.type)||file.size>20*1024*1024)throw Error('image');
      const next=await createImageBitmap(file);
+     if(!valid()){next.close();return}
      clear();img=next;zoom.value=1;x=y=0;box.hidden=false;paint();
-     canvas.scrollIntoView({block:'nearest'});
+     if(automatic&&file.type==='image/webp'&&img.width===310&&img.height===388){zoom.value=1.16;paint()}
+     if(!automatic)canvas.scrollIntoView({block:'nearest'});
    }
    function encode(){
      for(const q of [.88,.76,.61,.45,.3]){
@@ -410,7 +499,7 @@
    }
    return {box,load,encode,clear};
  }
- function reviewForm(previous=null,game='',draft=''){
+ function reviewForm(previous=null,game='',draft='',source=null){
    const parent=dialog;
    const d=popup(previous?'Editar review':'Publicar review');
    d.addEventListener('close',()=>{if(parent?.open)dialog=parent});
@@ -435,19 +524,32 @@
    let cover=previous?.cover||null;
    const crop=coverEditor();
    d.addEventListener('close',crop.clear);
-   const clear=button('Remover foto',()=>{crop.clear();cover=null;file.value='';display()});
+   let auto=false,pictureVersion=0;
+   const clear=button('Remover foto',()=>{pictureVersion++;auto=false;crop.clear();cover=null;file.value='';display()});
    function display(){clear.hidden=!cover&&crop.box.hidden;pic.hidden=!cover||!crop.box.hidden;if(cover)pic.src=cover;else pic.removeAttribute('src')}
    display();
    const actions=el('div',null,'journal-actions'),post=button(previous?'Salvar review':'Publicar review',null,'journal-primary');post.type='submit';
    file.onchange=async()=>{
      const f=file.files[0];if(!f)return;
-     file.disabled=post.disabled=clear.disabled=true;status.textContent='Preparando foto…';
+     pictureVersion++;auto=false;file.disabled=post.disabled=clear.disabled=true;status.textContent='Preparando foto…';
      try{await crop.load(f);if(!d.open){crop.clear();return}display();status.textContent=''}
      catch{status.textContent='Use uma imagem JPG, PNG, WebP ou AVIF de até 20 MB.';file.value=''}
      finally{file.disabled=post.disabled=clear.disabled=false}
    };
    actions.append(button('Cancelar',()=>d.close(),'journal-secondary'),post);
    form.append(label,pic,crop.box,clear,status,actions);d.append(form);
+   gameField(title,source,async g=>{
+     const version=++pictureVersion;
+     if(auto){crop.clear();auto=false;display()}
+     if(!art(g)||cover||file.value)return;
+     const valid=()=>version===pictureVersion&&d.open&&!writing;
+     try{
+       const res=await fetch(art(g),{signal:AbortSignal.timeout(5000)});
+       if(!res.ok)throw Error();
+       await crop.load(await res.blob(),valid,true);
+       if(valid()){auto=true;display()}
+     }catch{if(valid())status.textContent='Capa indisponível. Você pode enviar outra foto.'}
+   });
    form.onsubmit=async e=>{
      e.preventDefault();if(writing||post.disabled)return;
      if(!title.value.trim()||!body.value.trim()){status.textContent='Preencha o título e a review.';return}

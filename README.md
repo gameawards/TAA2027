@@ -24,7 +24,7 @@ Use **Apuração** no editor para consultar os resultados oficiais. **Publicaç�
 
 ## Ativação do Discord e Supabase
 
-1. O banco do Axuléia já está configurado. Apenas para uma instalação nova, execute os scripts 01 a 09 da pasta `supabase` uma vez, em ordem, no SQL Editor. Confira se as tabelas têm RLS habilitado. Não permita autenticação anônima. Habilite apenas o provedor Discord para a votação.
+1. O banco do Axuléia já está configurado. Apenas para uma instalação nova, execute os scripts 01 a 11 da pasta `supabase` uma vez, em ordem, no SQL Editor. Confira se as tabelas têm RLS habilitado. Não permita autenticação anônima. Habilite apenas o provedor Discord para a votação.
 2. Em Authentication → URL Configuration, defina a URL do site e o redirecionamento permitido como `https://gameawards.github.io/TAA2027/`. Evite curingas. No painel do provedor Discord, copie a URL de callback.
 3. No [Discord Developer Portal](https://discord.com/developers/applications), crie uma aplicação. Em OAuth2 → Redirects, adicione `https://ttukitkvrlruqldokftk.supabase.co/auth/v1/callback` e salve. Copie o Client ID e o Client Secret diretamente para o provedor Discord no Supabase, ative e salve. Não é necessário instalar um bot. O login não restringe os votos aos membros de um servidor.
 4. Em `docs/config.js`, já estão configuradas somente a URL do projeto e a chave **publicável** do Supabase. Nunca coloque senhas, chaves secretas ou service_role no repositório.
@@ -35,3 +35,6 @@ insert into taa_private.host (account) values ('UUID-DA-CONTA-OFICIAL');
 ```
 
 6. Verifique se apenas a conta mestra acessa o editor e a apuração. Restrinja o acesso administrativo ao projeto.
+
+### Busca de jogos
+A função Supabase `igdb` usa os segredos `IGDB_CLIENT_ID` e `IGDB_CLIENT_SECRET` de um aplicativo confidencial da Twitch com acesso ao IGDB. Configure ambos no painel de Edge Functions do Supabase. Nunca os coloque em docs. A função confere a sessão Discord e envia ao IGDB apenas o termo pesquisado. Sem as chaves ou em falhas temporárias, o formulário aceita texto livre e oferece uma amostra local marcada como teste, com arte enviada e imagens de cabeçalho da Steam. O CSV mantém a grafia e inclui o ID sugerido, que serve como pista para conferência. Somente IDs com prefixo igdb: são do catálogo externo.
