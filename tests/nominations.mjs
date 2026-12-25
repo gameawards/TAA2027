@@ -4,6 +4,9 @@ import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const db=new PGlite(),host='11111111-1111-1111-1111-111111111111',user='22222222-2222-2222-2222-222222222222'
 await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);
+create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+create table storage.objects(bucket_id text,name text);alter table storage.objects enable row level security;
+grant usage on schema storage to anon,authenticated;grant select,insert on storage.objects to anon,authenticated;
 insert into auth.users values('${host}'),('${user}');
 create function auth.uid() returns uuid language sql as $$ select current_setting('test.member')::uuid $$;
 create function auth.jwt() returns jsonb language sql as $$select '{"app_metadata":{"provider":"discord"},"amr":[{"method":"oauth"}]}'::jsonb$$;`)
@@ -71,3 +74,22 @@ await assert.rejects(call('add',{category:7,title:'Alias',catalog,version:saved.
 assert((await call('report')).rows.some(r=>r.catalog_id===catalog.id))
 await assert.rejects(call('add',{category:8,title:'Invalid',catalog:{...catalog,image:'https://example.org'}}),/invalid/)
 console.log('CATALOG PASS')
+const track=host+'.mp3',upload="insert into storage.objects values ('taa-soundtracks-2027','"+track+"')"
+const visible=async()=> (await db.query("select name from storage.objects")).rows.length
+const manage=async(op,p={})=>(await db.query('select public.taa_manage_2027($1,$2) as v',[op,JSON.stringify(p)])).rows[0].v
+await db.exec("set role authenticated;set test.member='"+user+"'")
+await assert.rejects(db.exec(upload),/row-level security/)
+await db.exec("set test.member='"+host+"';"+upload)
+const file={cover:'data:image/webp;base64,AA==',original:'data:image/webp;base64,AA=='}
+const draft=await manage('save',{...await manage('draft'),category:3,items:[{title:'Game',studio:'Studio',file,track},null,null,null,null]})
+assert.equal(draft.doc[3][0].track,track)
+assert.equal(await visible(),1)
+await db.exec("set test.member='"+user+"'")
+assert.equal(await visible(),0)
+await db.exec("set role anon")
+assert.equal(await visible(),0)
+await db.exec("set role authenticated;set test.member='"+host+"'")
+await manage('publish',{...draft,token:await manage('arm',draft),confirm:'PUBLICAR'})
+await db.exec('set role anon')
+assert.equal(await visible(),1)
+console.log('SOUNDTRACK PASS')
