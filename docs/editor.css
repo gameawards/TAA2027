@@ -119,3 +119,14 @@
 .studio-stream .studio-row button{flex:auto;padding-inline:10px}
 .studio-stream [role=status]{color:var(--accent);margin:0;font-size:.94rem}
 @media(max-width:430px){.studio header .studio-row button:not(.studio-x){font-size:.77rem;padding:6px}.studio header .studio-x{width:28px}}
+
+.studio-track:not([hidden]),.track-volume{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.studio-track{margin:12px 0;padding:14px;border:1px solid #36616b;background:#07222b;overflow-wrap:anywhere}
+.studio-track strong,.track-volume output{color:#ffb473}
+.studio-track [hidden]{display:none}
+.vote-count:has(.track-volume){align-items:center;flex-wrap:wrap}
+.track-volume{margin-left:auto;font:700 .9rem Gellix,Arial,sans-serif;text-transform:none}
+.track-volume button{cursor:pointer;background:#102e38;color:white;border:1px solid #416571;padding:6px 10px;font:inherit}
+.track-volume button:is(:hover,:focus-visible){border-color:#ffb473;color:#ffb473}
+.track-volume input{width:clamp(80px,10vw,145px);accent-color:#ffb473;cursor:pointer}
+.track-volume output{min-width:4ch}

@@ -307,6 +307,7 @@
        writing=true;d.inert=true;status.textContent='Salvando…';
        try{
          sync(await api(action,{category:i,slot,title,catalog:chosen(),memo:memo.value.trim(),version:lists[i]?.version}));
+         if(action==='edit'||selected>=0){d.close();return}
          paint(-1,action==='remove'?'Indicação removida.':'Indicação salva.');
        }catch(e){
          status.textContent=({closed:'Indicações encerradas. Atualize a página.',duplicate:'Você já indicou esse jogo nesta categoria.',stale:'O quadro mudou em outra aba. Feche e reabra a categoria.',full:'Esta categoria já tem cinco jogos.',invalid:'Confira o título e a lembrança.','401':'Sua sessão expirou. Entre novamente.'})[e.message]||'Não foi possível salvar. Tente novamente.';
@@ -564,42 +565,34 @@
    score.type='number';score.min=0;score.max=10;score.step=.1;score.placeholder='0–10';
    const signature=field('Seu nome (opcional)','signature',60,previous?.signature,pair);
    signature.placeholder='Anônimo';
-   const label=el('label','Foto do jogo (opcional)'),file=el('input'),pic=el('img',null,'review-preview');
-   file.type='file';file.accept='image/jpeg,image/png,image/webp,image/avif';label.append(file);
+   const pic=el('img',null,'review-preview');
    let cover=previous?.cover||null;
    const crop=coverEditor();
    d.addEventListener('close',crop.clear);
    let auto=false,pictureVersion=0;
-   const clear=button('Remover foto',()=>{pictureVersion++;auto=false;crop.clear();cover=null;file.value='';display()});
+   const clear=button('Remover foto',()=>{pictureVersion++;auto=false;crop.clear();cover=null;display()});
    function display(){clear.hidden=!cover&&crop.box.hidden;pic.hidden=!cover||!crop.box.hidden;if(cover)pic.src=cover;else pic.removeAttribute('src')}
    display();
    const actions=el('div',null,'journal-actions'),post=button(previous?'Salvar review':'Publicar review',null,'journal-primary');post.type='submit';
-   file.onchange=async()=>{
-     const f=file.files[0];if(!f)return;
-     pictureVersion++;auto=false;file.disabled=post.disabled=clear.disabled=true;status.textContent='Preparando foto…';
-     try{await crop.load(f);if(!d.open){crop.clear();return}display();status.textContent=''}
-     catch{status.textContent='Use uma imagem JPG, PNG, WebP ou AVIF de até 20 MB.';file.value=''}
-     finally{file.disabled=post.disabled=clear.disabled=false}
-   };
    actions.append(button('Cancelar',()=>d.close(),'journal-secondary'),post);
-   form.append(label,pic,crop.box,clear,status,actions);d.append(form);
+   form.append(pic,crop.box,clear,status,actions);d.append(form);
    gameField(title,source,async g=>{
      const version=++pictureVersion;
      if(auto){crop.clear();auto=false;display()}
-     if(!art(g)||cover||file.value)return;
+     if(!art(g)||cover)return;
      const valid=()=>version===pictureVersion&&d.open&&!writing;
      try{
        const res=await fetch(art(g,true),{signal:AbortSignal.timeout(5000)});
        if(!res.ok)throw Error();
        await crop.load(await res.blob(),valid,true);
        if(valid()){auto=true;display()}
-     }catch{if(valid())status.textContent='Capa indisponível. Você pode enviar outra foto.'}
+     }catch{if(valid())status.textContent='Capa indisponível. Você pode publicar sem foto.'}
    });
    form.onsubmit=async e=>{
      e.preventDefault();if(writing||post.disabled)return;
      if(!title.value.trim()||!body.value.trim()){status.textContent='Preencha o título e a review.';return}
      if(!crop.box.hidden){
-       try{cover=crop.encode()}catch{status.textContent='Não foi possível preparar a foto. Escolha outra imagem.';return}
+       try{cover=crop.encode()}catch{status.textContent='Não foi possível preparar a foto. Remova a capa e tente de novo.';return}
      }
      if(!confirm('Publicar sua opinião, nota e os dados preenchidos para todos os visitantes?'))return;
      writing=true;d.inert=true;status.textContent='Salvando…';

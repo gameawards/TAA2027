@@ -175,11 +175,70 @@
  let pending=null,busy=false;
  cancel.onclick=()=>dialog.close();
 
+ // Only the soundtrack category has audio. Resolve private URLs on demand.
+ const volume=document.createElement('div');
+ volume.className='track-volume';
+ volume.innerHTML='<button type="button">Som</button><input aria-label="Volume da trilha sonora" type="range" min="0" max="100"><output></output>';
+ const [toggle,slider,level]=volume.children;
+ const player=new Audio(), links=new Map();
+ let target=null,serial=0,previous=18;
+ slider.value=18;
+ try{slider.value=localStorage.getItem('taa-track-volume')??18}catch{}
+ function adjust(){
+   const v=Number(slider.value);
+   player.volume=v/100;
+   if(v)previous=v;
+   toggle.textContent=v?'Silenciar':'Ativar som';
+   level.textContent=v+'%';
+   try{localStorage.setItem('taa-track-volume',slider.value)}catch{}
+   if(!v)stopTrack();
+ }
+ function stopTrack(){
+   serial++;target=null;player.pause();
+   if(player.hasAttribute('src')){player.removeAttribute('src');player.load()}
+ }
+ adjust();
+ slider.oninput=adjust;
+ toggle.onclick=()=>{slider.value=+slider.value?0:previous;adjust()};
+ async function listen(card,i){
+   if(card===target)return;
+   stopTrack();
+   const name=byAward[3].get(i+1)?.track;
+   if(!name||lastAward!==3||!player.volume||document.hidden||stage.closest('[hidden]'))return;
+   target=card;
+   const token=serial;
+   try{
+     if(!(links.get(name)?.expires>Date.now())){
+       const url=await conta.soundtrack(name);
+       links.set(name,{url,expires:Date.now()+3300000});
+     }
+     if(token!==serial)return;
+     player.src=links.get(name).url;
+     await player.play();
+   }catch(e){
+     if(token!==serial)return;
+     stopTrack();links.delete(name);
+     notify(e.name==='NotAllowedError'?'Clique na página e volte ao cartão para ouvir.':'Não foi possível tocar esta faixa.');
+   }
+ }
+ cards.forEach((card,i)=>{
+   card.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')listen(card,i)});
+   card.addEventListener('pointerleave',()=>{if(target===card)stopTrack()});
+   card.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))listen(card,i)});
+   card.addEventListener('focusout',()=>{if(target===card)stopTrack()});
+   card.addEventListener('click',stopTrack,true);
+ });
+ window.addEventListener('pagehide',stopTrack);
+ window.addEventListener('blur',stopTrack);
+ document.addEventListener('visibilitychange',stopTrack);
+
  function draw(){
+   stopTrack();
    const stamp=++generation;
    const valid=votes.filter(v=>[...byAward[v.category].values()].some(g=>g.id===v.game));
    const total=byAward.filter(m=>m.size).length;
    count.textContent=(test?'Votos de teste':data.opened?'Votos dados':'Votação encerrada')+' · '+valid.length+'/'+total;
+   if(lastAward===3&&[...byAward[3].values()].some(g=>g.track))count.append(volume);
    [...directory.children].forEach((tile,i)=>{
      const voted=valid.some(v=>v.category===i);
      tile.classList.toggle('voted',voted);
@@ -252,7 +311,7 @@
  draw();
  if(test){
    try{
-     const {editor}=await import('./editor.js?v=52');
+     const {editor}=await import('./editor.js?v=68');
      editor({data,manage,images,readStream,setStream,update:async next=>{
        data=next;assign();showHosts();await readVotes();draw();
      }});

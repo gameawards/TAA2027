@@ -123,6 +123,11 @@ export function editor({data,manage,images,readStream,setStream,update}){
  <div><strong>Tipografia</strong><div class="studio-scales"></div>
  <div class="studio-row"><button data-auto>Automático</button><button data-all>Aplicar aos 5</button></div></div>
  </div>
+ <div class="studio-track" hidden>
+ <strong>Trilha do jogo · MP3 até 12 MB</strong>
+ <input hidden type="file" accept=".mp3,audio/mpeg" data-track>
+ <button data-choose-track>Enviar faixa</button><span data-track-info></span>
+ <button data-clear-track>Remover faixa</button></div>
  <footer><span role="status"></span><div class="studio-row"><button data-reset>Desfazer alterações</button><button class="studio-primary" data-save>Salvar categoria</button></div></footer>
  </main></div>`;
  const q=s=>root.querySelector(s);
@@ -231,9 +236,23 @@ export function editor({data,manage,images,readStream,setStream,update}){
    });
    [...grid.children].forEach((b,i)=>{if(items[i]&&!items[i].size)b.querySelector('strong').style.fontSize=auto.toFixed(1)+'cqw'});
  }
+ const track=q('[data-track]');
+ q('[data-choose-track]').onclick=()=>track.click();
+ q('[data-clear-track]').onclick=()=>{
+   const g=edit();delete g.audioFile;g.track=null;change();render();
+ };
+ track.onchange=()=>{
+   const f=track.files[0];track.value='';
+   if(!f||cat!==3)return;
+   if(!/\.mp3$/i.test(f.name)||!f.size||f.size>12582912){say('Escolha um MP3 de até 12 MB.',true);return}
+   edit().audioFile=f;change();render();
+ };
  function render(){
    paint();
    const g=items[pos];
+   q('.studio-track').hidden=cat!==3;
+   q('[data-track-info]').textContent=g?.audioFile?.name||(g?.track?'Faixa salva':'Sem faixa');
+   q('[data-clear-track]').hidden=!(g?.audioFile||g?.track);
    titles.value=g?.title||'';studio.value=g?.studio||'';
    q('[data-slot]').textContent='Posição '+label(pos+1);
    q('[data-left]').disabled=pos===0;q('[data-right]').disabled=pos===items.length-1;
@@ -287,6 +306,13 @@ export function editor({data,manage,images,readStream,setStream,update}){
    }
    busy=true;root.inert=true;say('Salvando categoria…');
    try{
+     for(const g of items){
+       if(cat!==3||!g?.audioFile)continue;
+       say('Enviando faixa de '+g.title+'…');
+       const name=crypto.randomUUID()+'.mp3';
+       await conta.soundtrack(name,g.audioFile);
+       g.track=name;delete g.audioFile;
+     }
      const next=await manage('save',{...state(),category:cat,items});
      items.forEach((g,i)=>{if(g?.file)cache.set(next.doc[cat][i].art,g.file.cover)});
      data=next;dirty=false;items=structuredClone(data.doc[cat]);render();menu();

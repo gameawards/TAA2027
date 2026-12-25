@@ -88,5 +88,12 @@ const conta=(()=>{
    if(action==='apuracao')return {totals:await run(db.rpc('taa_trial_results'))};
    throw Error('invalid');
  }
- return {get configured(){return configured},mode,login,logout,request};
+ async function soundtrack(name,file){
+   const db=await client;
+   if(!db)throw Error('request');
+   const bucket=db.storage.from('taa-soundtracks-2027');
+   if(file)return run(bucket.upload(name,file,{contentType:'audio/mpeg'}));
+   return (await run(bucket.createSignedUrl(name,3600))).signedUrl;
+ }
+ return {soundtrack,get configured(){return configured},mode,login,logout,request};
 })();

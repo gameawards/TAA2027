@@ -86,8 +86,8 @@
  .journal-memory small{background:var(--glitter);background-clip:text;color:transparent;filter:url(#award-gold) brightness(1.08)}
 }
 .journal-memory strong{
- font:800 clamp(1.5rem,1.84vw,1.75rem)/1.08 Gellix,Arial,sans-serif;
- display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:0
+ font:800 clamp(1.32rem,1.68vw,1.58rem)/1.16 Gellix,Arial,sans-serif;
+ display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:0;padding-bottom:.14em
 }
 .memory-foot{margin-top:auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.9rem}
 .memory-open{color:#ffe0b1;font-weight:700}
@@ -267,11 +267,12 @@
  mask-image:linear-gradient(to bottom,#000 0%,#000 min(64%,198px),transparent min(100%,310px))
 }
 .journal-memory .memory-art::before{
- content:"";position:absolute;right:0;top:0;height:min(100%,310px);aspect-ratio:3/4;
- background:var(--game-art) center/contain no-repeat;opacity:.63;
- mask-image:linear-gradient(90deg,transparent,#000 60%)
+ content:"";position:absolute;inset:0 0 0 32%;
+ background:var(--game-art) center 35%/cover no-repeat;opacity:.76;
+ mask-image:linear-gradient(90deg,transparent,#000 53%);transition:opacity .32s
 }
-.journal-memory.sea-demo .memory-art::before{
- aspect-ratio: .74;background-position:43% 48%;background-size:116% auto
-}
+.journal-memory.sea-demo .memory-art::before{background-size:116% auto;background-position:44% 35%}
+.journal-memory:is(.is-active,:hover,:focus-visible) .memory-art::before{opacity:1}
+.journal-memory.has-game .journal-orbits{mask-image:linear-gradient(90deg,#000 18%,#0002 76%)}
+.journal-memory.has-game strong{text-shadow:0 1px 6px #02141c}
 .journal-memory:has(.memory-art) strong{max-width:78%}
