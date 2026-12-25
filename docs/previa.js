@@ -178,46 +178,73 @@
  // Only the soundtrack category has audio. Resolve private URLs on demand.
  const volume=document.createElement('div');
  volume.className='track-volume';
- volume.innerHTML='<button type="button">Som</button><input aria-label="Volume da trilha sonora" type="range" min="0" max="100"><output></output>';
- const [toggle,slider,level]=volume.children;
- const player=new Audio(), links=new Map();
- let target=null,serial=0,previous=18;
- slider.value=18;
- try{slider.value=localStorage.getItem('taa-track-volume')??18}catch{}
+ volume.innerHTML=`<button type="button">
+   <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M3 10h5l6-5v18l-6-5H3z"/>
+     <path class="wave" d="M18 10a6 6 0 0 1 0 8"/>
+     <path class="wave far" d="M21 6.5a10 10 0 0 1 0 15"/>
+     <path class="silent" d="m18 11 6 6m0-6-6 6"/>
+   </svg></button>
+   <input aria-label="Volume da trilha sonora" type="range" min="0" max="100" value="40">`;
+ const [toggle,slider]=volume.children;
+ const tracks=new Map();
+ let target=null,player=null,serial=0,previous=40;
+ try{
+   const saved=localStorage.getItem('taa-track-volume');
+   // The old control automatically stored 18 even without user interaction.
+   if(saved!==null&&saved!=='18')slider.value=saved;
+   const current=localStorage.getItem('taa-volume-v2');
+   if(current!==null)slider.value=current;
+ }catch{}
  function adjust(){
    const v=Number(slider.value);
-   player.volume=v/100;
+   if(player)player.volume=v/100;
    if(v)previous=v;
-   toggle.textContent=v?'Silenciar':'Ativar som';
-   level.textContent=v+'%';
-   try{localStorage.setItem('taa-track-volume',slider.value)}catch{}
+   volume.dataset.level=!v?'mute':v<35?'low':'on';
+   slider.style.setProperty('--filled',v+'%');
+   slider.setAttribute('aria-valuetext',v+'%');
+   toggle.title=v?'Silenciar':'Ativar som';
+   toggle.setAttribute('aria-label',toggle.title);
+   try{localStorage.setItem('taa-volume-v2',slider.value)}catch{}
    if(!v)stopTrack();
  }
  function stopTrack(){
-   serial++;target=null;player.pause();
-   if(player.hasAttribute('src')){player.removeAttribute('src');player.load()}
+   serial++;target=null;
+   player?.pause();
+   player=null;
  }
  adjust();
  slider.oninput=adjust;
- toggle.onclick=()=>{slider.value=+slider.value?0:previous;adjust()};
+ toggle.onclick=e=>{
+   if(e.pointerType==='touch'&&matchMedia('(max-width:1100px)').matches&&!volume.classList.contains('touch-open')){
+     volume.classList.add('touch-open');slider.focus({preventScroll:true});return;
+   }
+   slider.value=+slider.value?0:previous;adjust();
+ };
+ document.addEventListener('pointerdown',e=>{if(!volume.contains(e.target))volume.classList.remove('touch-open')});
  async function listen(card,i){
    if(card===target)return;
    stopTrack();
    const name=byAward[3].get(i+1)?.track;
-   if(!name||lastAward!==3||!player.volume||document.hidden||stage.closest('[hidden]'))return;
+   if(!name||lastAward!==3||!Number(slider.value)||document.hidden||stage.closest('[hidden]'))return;
    target=card;
    const token=serial;
    try{
-     if(!(links.get(name)?.expires>Date.now())){
+     let entry=tracks.get(name);
+     if(!entry||entry.expires<=Date.now()){
        const url=await conta.soundtrack(name);
-       links.set(name,{url,expires:Date.now()+3300000});
+       if(token!==serial)return;
+       const audio=new Audio(url);
+       if(entry&&!entry.audio.ended)audio.currentTime=entry.audio.currentTime;
+       entry={audio,expires:Date.now()+3300000};
+       tracks.set(name,entry);
      }
-     if(token!==serial)return;
-     player.src=links.get(name).url;
+     player=entry.audio;
+     player.volume=Number(slider.value)/100;
      await player.play();
    }catch(e){
      if(token!==serial)return;
-     stopTrack();links.delete(name);
+     stopTrack();tracks.delete(name);
      notify(e.name==='NotAllowedError'?'Clique na página e volte ao cartão para ouvir.':'Não foi possível tocar esta faixa.');
    }
  }
@@ -238,7 +265,8 @@
    const valid=votes.filter(v=>[...byAward[v.category].values()].some(g=>g.id===v.game));
    const total=byAward.filter(m=>m.size).length;
    count.textContent=(test?'Votos de teste':data.opened?'Votos dados':'Votação encerrada')+' · '+valid.length+'/'+total;
-   if(lastAward===3&&[...byAward[3].values()].some(g=>g.track))count.append(volume);
+   if(lastAward===3&&[...byAward[3].values()].some(g=>g.track))document.querySelector('.profile-tools').prepend(volume);
+   else volume.remove();
    [...directory.children].forEach((tile,i)=>{
      const voted=valid.some(v=>v.category===i);
      tile.classList.toggle('voted',voted);
